@@ -2097,10 +2097,8 @@
       }
     };
 
-    // Instantiate game engine global scope
-    window.onload = () => {
-      window.game = new GameEngine();
-    };
+    // Instantiate game engine global scope immediately (avoids onload race condition in modules)
+    window.game = new GameEngine();
   </script>
 </body>
 </html>
