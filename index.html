@@ -38,6 +38,13 @@
     .glow-mythic {
       animation: mythic-glow 2s infinite ease-in-out;
     }
+    @keyframes pulse-emerald {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .coop-badge {
+      animation: pulse-emerald 2s infinite ease-in-out;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 overflow-hidden w-screen h-screen">
@@ -52,7 +59,7 @@
     <!-- MAIN HUD TOP BAR -->
     <div class="absolute top-0 left-0 w-full p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pointer-events-none z-20">
       <!-- Player Profile, Level, and Currencies -->
-      <div class="flex items-center gap-4 bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/50">
+      <div class="flex items-center gap-4 bg-slate-900/95 backdrop-blur-md p-3 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/50">
         <div class="relative">
           <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-red-600 flex items-center justify-center text-xl font-bold border-2 border-amber-400">
             SL
@@ -61,7 +68,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-400 cinzel tracking-wide text-sm" id="hud-name">PlayerSlayer</span>
+            <span class="font-bold text-amber-400 cinzel tracking-wide text-sm" id="hud-name">Connecting...</span>
             <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded" id="hud-title">Novice Slayer</span>
           </div>
           <!-- EXP bar -->
@@ -70,93 +77,99 @@
           </div>
           <div class="text-[10px] text-slate-400 mt-0.5 flex justify-between">
             <span id="hud-exp-txt">EXP: 0/100</span>
-            <span id="hud-stage">Stage: World Boss Arena</span>
+            <span id="hud-stage" class="text-amber-500 font-bold">Stage: 1-1</span>
           </div>
         </div>
       </div>
 
-      <div class="flex gap-3 pointer-events-auto animate-fadeIn">
+      <div class="flex flex-wrap gap-2 pointer-events-auto">
         <!-- Gold indicator -->
-        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
-          <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
-            <i class="fa-solid fa-coins text-lg"></i>
+        <div class="flex items-center gap-2 bg-slate-900/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 shadow-md">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-coins text-sm"></i>
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Gold</div>
-            <div class="font-bold text-amber-400 text-sm" id="hud-gold">0</div>
+            <div class="text-[9px] text-slate-400 font-semibold uppercase">Gold</div>
+            <div class="font-bold text-amber-400 text-xs md:text-sm" id="hud-gold">0</div>
           </div>
         </div>
         <!-- Diamonds indicator -->
-        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
-          <div class="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
-            <i class="fa-solid fa-gem text-lg"></i>
+        <div class="flex items-center gap-2 bg-slate-900/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 shadow-md">
+          <div class="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
+            <i class="fa-solid fa-gem text-sm"></i>
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Diamonds</div>
-            <div class="font-bold text-sky-400 text-sm" id="hud-diamonds">1,000</div>
+            <div class="text-[9px] text-slate-400 font-semibold uppercase">Diamonds</div>
+            <div class="font-bold text-sky-400 text-xs md:text-sm" id="hud-diamonds">1,000</div>
           </div>
         </div>
-        <!-- Black Orbs indicator -->
-        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
-          <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 animate-pulse">
-            <i class="fa-solid fa-circle-nodes text-lg"></i>
+        <!-- Black Orbs (Mana) indicator -->
+        <div class="flex items-center gap-2 bg-slate-900/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 shadow-md">
+          <div class="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 animate-pulse">
+            <i class="fa-solid fa-circle-nodes text-sm"></i>
           </div>
           <div>
-            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Black Orbs</div>
-            <div class="font-bold text-purple-400 text-sm" id="hud-orbs">0</div>
+            <div class="text-[9px] text-slate-400 font-semibold uppercase">Black Mana</div>
+            <div class="font-bold text-purple-400 text-xs md:text-sm" id="hud-orbs">0</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- SIDE NAVIGATION MENU -->
-    <div class="absolute left-4 top-24 bottom-24 w-16 md:w-20 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col items-center py-4 justify-between pointer-events-auto z-20 shadow-xl shadow-black/80">
-      <div class="flex flex-col gap-5 w-full items-center">
+    <div class="absolute left-4 top-24 bottom-24 w-18 md:w-24 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col items-center py-4 justify-between pointer-events-auto z-20 shadow-xl shadow-black/80">
+      <div class="flex flex-col gap-4 w-full items-center">
         <!-- Logo Icon -->
-        <div class="text-amber-500 animate-bounce cursor-pointer" onclick="game.ui.playSound('levelUp')">
+        <div class="text-amber-500 animate-bounce cursor-pointer flex flex-col items-center" onclick="game.ui.playSound('levelUp')">
           <i class="fa-solid fa-crown text-xl"></i>
+          <span class="text-[8px] font-black uppercase tracking-wider text-amber-400/80 mt-1">SLAYER</span>
         </div>
         
-        <!-- Menu Buttons with Tooltips -->
-        <button onclick="game.ui.changeTab('slayer')" class="tab-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center transition-all relative group" data-tab="slayer">
-          <i class="fa-solid fa-user-ninja text-lg"></i>
-          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Slayer (Upgrades)</span>
+        <!-- Menu Buttons with Tooltips and Clear Text Labels -->
+        <button onclick="game.ui.changeTab('slayer')" class="tab-btn w-14 h-14 rounded-xl text-slate-400 hover:bg-slate-800 flex flex-col items-center justify-center transition-all relative group" data-tab="slayer">
+          <i class="fa-solid fa-user-ninja text-base"></i>
+          <span class="text-[9px] font-bold mt-1">STATS</span>
         </button>
 
-        <button onclick="game.ui.changeTab('gear')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="gear">
-          <i class="fa-solid fa-sword text-lg"></i>
-          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Gear & Equipment</span>
+        <button onclick="game.ui.changeTab('gear')" class="tab-btn w-14 h-14 rounded-xl text-slate-400 hover:bg-slate-800 flex flex-col items-center justify-center transition-all relative group" data-tab="gear">
+          <i class="fa-solid fa-sword text-base"></i>
+          <span class="text-[9px] font-bold mt-1">GEAR</span>
         </button>
 
-        <button onclick="game.ui.changeTab('summon')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="summon">
-          <i class="fa-solid fa-box-open text-lg"></i>
-          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Summon (Gacha)</span>
+        <button onclick="game.ui.changeTab('summon')" class="tab-btn w-14 h-14 rounded-xl text-slate-400 hover:bg-slate-800 flex flex-col items-center justify-center transition-all relative group" data-tab="summon">
+          <i class="fa-solid fa-box-open text-base"></i>
+          <span class="text-[9px] font-bold mt-1">SUMMON</span>
         </button>
 
-        <button onclick="game.ui.changeTab('growth')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="growth">
-          <i class="fa-solid fa-shield-halved text-lg"></i>
-          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Growth & Relics</span>
+        <button onclick="game.ui.changeTab('growth')" class="tab-btn w-14 h-14 rounded-xl text-slate-400 hover:bg-slate-800 flex flex-col items-center justify-center transition-all relative group" data-tab="growth">
+          <i class="fa-solid fa-shield-halved text-base"></i>
+          <span class="text-[9px] font-bold mt-1">GROWTH</span>
         </button>
 
-        <button onclick="game.ui.changeTab('multiplayer')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="multiplayer">
-          <i class="fa-solid fa-globe text-lg"></i>
-          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Co-Op Boss World Lobbies</span>
+        <!-- Highly visible Multiplayer button -->
+        <button onclick="game.ui.changeTab('multiplayer')" class="tab-btn w-14 h-14 rounded-xl text-slate-400 hover:bg-slate-800 border border-teal-500/30 flex flex-col items-center justify-center transition-all relative group coop-badge" data-tab="multiplayer">
+          <i class="fa-solid fa-globe text-base text-emerald-400"></i>
+          <span class="text-[9px] font-black text-emerald-400 mt-1">CO-OP</span>
+          <span class="absolute -top-1 -right-1 flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
         </button>
       </div>
 
       <!-- Quick Toggle: Auto Battle -->
-      <button id="btn-auto-battle" onclick="game.player.toggleAuto()" class="w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-red-500 animate-pulse">
-        <i class="fa-solid fa-robot text-sm"></i>
+      <button id="btn-auto-battle" onclick="game.toggleAuto()" class="w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[8px] font-bold text-red-500 animate-pulse">
+        <i class="fa-solid fa-robot text-xs"></i>
         <span>AUTO</span>
       </button>
     </div>
 
     <!-- RIGHT DASHBOARD CONTROL PANEL -->
-    <div id="side-panel" class="absolute right-4 top-24 bottom-24 w-80 md:w-96 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-2xl shadow-black/80">
+    <div id="side-panel" class="absolute right-4 top-24 bottom-24 w-80 md:w-96 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-2xl shadow-black/80 transition-transform duration-300 ease-in-out">
       <!-- Tab Header -->
       <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
-        <h2 id="panel-title" class="cinzel text-lg text-amber-400 tracking-wider">Slayer Upgrades</h2>
-        <span class="text-xs text-slate-400" id="panel-subtitle">Ascend your powers</span>
+        <h2 id="panel-title" class="cinzel text-lg text-amber-400 tracking-wider">Slayer Stats</h2>
+        <span class="text-xs text-slate-400" id="panel-subtitle">Gold enhancements</span>
       </div>
 
       <!-- Panel Body Container with tab content switches -->
@@ -165,7 +178,7 @@
         <div id="tab-slayer" class="space-y-3">
           <!-- Quick Stat Header -->
           <div class="grid grid-cols-2 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 text-xs">
-            <div>Atk Multiplier: <span class="text-amber-400 font-bold" id="stat-tot-atk">1.0x</span></div>
+            <div>Atk Power: <span class="text-amber-400 font-bold" id="stat-tot-atk">1.0x</span></div>
             <div>Crit Chance: <span class="text-sky-400 font-bold" id="stat-tot-crit-chance">5.0%</span></div>
             <div>Crit Dmg: <span class="text-purple-400 font-bold" id="stat-tot-crit-dmg">150%</span></div>
             <div>Death Strike: <span class="text-red-500 font-bold" id="stat-tot-ds-chance">0%</span></div>
@@ -183,6 +196,15 @@
             <button onclick="game.ui.changeGearTab('accessories')" id="gear-tab-accessories" class="text-xs font-bold py-1.5 text-slate-400">Accessories</button>
             <button onclick="game.ui.changeGearTab('spirits')" id="gear-tab-spirits" class="text-xs font-bold py-1.5 text-slate-400">Spirits</button>
           </div>
+
+          <!-- Batch merge control bar -->
+          <div class="flex justify-between items-center bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/60 text-xs">
+            <span class="text-slate-400 font-semibold">Combine duplicate duplicates up 5 to 1!</span>
+            <button onclick="game.batchMerge()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-3 py-1 rounded-lg transition-all text-[11px]">
+              Batch Combine
+            </button>
+          </div>
+
           <!-- Gear Items Grid -->
           <div id="gear-grid" class="grid grid-cols-4 gap-2"></div>
           <!-- Selected item info box -->
@@ -193,8 +215,8 @@
             </div>
             <p id="gear-info-desc" class="text-slate-400">Enhances Attack damage by 450%.</p>
             <div class="flex gap-2">
-              <button onclick="game.player.equipSelected()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-xs transition-colors">Equip / Activate</button>
-              <button onclick="game.player.enhanceSelected()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition-colors">Enhance</button>
+              <button onclick="game.equipSelected()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-xs transition-colors">Equip / Activate</button>
+              <button onclick="game.enhanceSelected()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition-colors">Enhance</button>
             </div>
           </div>
         </div>
@@ -206,14 +228,14 @@
             <div>
               <span class="text-[9px] font-bold tracking-wider text-amber-400 uppercase bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">BANNER</span>
               <h3 class="cinzel text-base text-amber-100 font-bold mt-1">Weapon Summoning</h3>
-              <p class="text-[10px] text-slate-400">Summon high-tier swords (Mythic up to 0.05% chance!)</p>
+              <p class="text-[10px] text-slate-400">Summon weapons (Mythic grade M4-M1 up to 0.05% chance!)</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="game.summon.pull('weapon', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-amber-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+              <button onclick="game.summon.pull('weapon', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-amber-500 py-2 rounded-lg text-xs font-bold flex flex-col items-center">
                 <span>Summon x1</span>
                 <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>100</span>
               </button>
-              <button onclick="game.summon.pull('weapon', 10)" class="flex-1 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-amber-500/20">
+              <button onclick="game.summon.pull('weapon', 10)" class="flex-1 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 py-2 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-amber-500/20">
                 <span>Summon x10</span>
                 <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>900</span>
               </button>
@@ -224,14 +246,14 @@
             <div>
               <span class="text-[9px] font-bold tracking-wider text-cyan-400 uppercase bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">BANNER</span>
               <h3 class="cinzel text-base text-cyan-100 font-bold mt-1">Accessory Summoning</h3>
-              <p class="text-[10px] text-slate-400">Summon mystical rings that boost multipliers.</p>
+              <p class="text-[10px] text-slate-400">Summon elemental rings that boost multipliers.</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="game.summon.pull('accessory', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-cyan-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+              <button onclick="game.summon.pull('accessory', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-cyan-500 py-2 rounded-lg text-xs font-bold flex flex-col items-center">
                 <span>Summon x1</span>
                 <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>100</span>
               </button>
-              <button onclick="game.summon.pull('accessory', 10)" class="flex-1 bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-600 hover:to-teal-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-cyan-500/20">
+              <button onclick="game.summon.pull('accessory', 10)" class="flex-1 bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-600 hover:to-teal-700 text-slate-950 py-2 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-cyan-500/20">
                 <span>Summon x10</span>
                 <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>900</span>
               </button>
@@ -242,14 +264,14 @@
             <div>
               <span class="text-[9px] font-bold tracking-wider text-purple-400 uppercase bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">SPIRIT</span>
               <h3 class="cinzel text-base text-purple-100 font-bold mt-1">Spirit summoning</h3>
-              <p class="text-[10px] text-slate-400">Summon familiars that fight by your side.</p>
+              <p class="text-[10px] text-slate-400">Summon Sala, Noah, Lolo and other companions.</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="game.summon.pull('spirit', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-purple-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+              <button onclick="game.summon.pull('spirit', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-purple-500 py-2 rounded-lg text-xs font-bold flex flex-col items-center">
                 <span>Summon x1</span>
                 <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>150</span>
               </button>
-              <button onclick="game.summon.pull('spirit', 5)" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-600 hover:to-fuchsia-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-purple-500/20">
+              <button onclick="game.summon.pull('spirit', 5)" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-600 hover:to-fuchsia-700 text-slate-950 py-2 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-purple-500/20">
                 <span>Summon x5</span>
                 <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>700</span>
               </button>
@@ -263,17 +285,31 @@
           <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
             <h3 class="font-bold text-sm text-purple-400 flex items-center gap-2">
               <i class="fa-solid fa-circle-nodes"></i>
-              Black Orb Ascension (Growth)
+              Black Orb Forge (Black Mana)
             </h3>
-            <p class="text-[11px] text-slate-400">
-              Absorb the energy of the underworld. Ascension converts your Gold into massive permanent structural bonuses and Black Orbs, but resets your raw level to 1.
+            <p class="text-[11px] text-slate-400 font-semibold">
+              The authentic Black Orb: Upgrade level to permanently acquire huge <span class="text-red-400">Boss Damage %</span> and <span class="text-amber-400">Normal Monster Damage %</span> boosts!
             </p>
-            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-900/60 p-2.5 rounded">
-              <div>Orbs Pending: <span class="text-purple-400 font-bold" id="ascend-pending-orbs">0</span></div>
-              <div>Min. Level: <span class="text-slate-300">50</span></div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-900/60 p-2 rounded">
+              <div>Orb Lv: <span class="text-purple-400 font-bold" id="orb-level-txt">1</span></div>
+              <div>Boss Bonus: <span class="text-red-400 font-bold" id="orb-boss-bonus">+0%</span></div>
+              <div>Normal Bonus: <span class="text-amber-400 font-bold" id="orb-normal-bonus">+0%</span></div>
+              <div>Req Mana: <span class="text-purple-300 font-bold" id="orb-req-mana">25</span></div>
             </div>
-            <button onclick="game.player.ascend()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-xs transition-colors">
-              Ascend to Next Realm
+
+            <!-- Active Forging progress bar -->
+            <div id="orb-forging-bar-container" class="hidden w-full space-y-1">
+              <div class="flex justify-between text-[9px] font-bold text-slate-400">
+                <span>Forging Mana Matrix...</span>
+                <span id="orb-forging-time">10s</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-850">
+                <div id="orb-forging-progress" class="bg-purple-500 h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <button onclick="game.upgradeBlackOrb()" id="btn-forge-orb" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-xs transition-colors">
+              Level Up Black Orb
             </button>
           </div>
 
@@ -285,25 +321,25 @@
         <!-- 5. MULTIPLAYER TAB -->
         <div id="tab-multiplayer" class="hidden space-y-4">
           <!-- Connection Setup -->
-          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
-            <h3 class="font-bold text-sm text-amber-400 flex items-center gap-2">
+          <div class="bg-slate-950 border border-teal-800 p-4 rounded-xl space-y-3 shadow-md shadow-teal-500/5">
+            <h3 class="font-bold text-sm text-teal-400 flex items-center gap-2">
               <i class="fa-solid fa-network-wired"></i>
-              Direct World Synchronizer
+              Real-time Database Matchmaking
             </h3>
             <p class="text-[11px] text-slate-400">
-              Host a lobby to synchronize monster spawns, world bosses, and player damage outputs over P2P WebRTC. Your friends can connect to beat up the same monsters!
+              Host a world lobby or join a friend's room instantly via our secure cloud synchronization engine. Share monster spawns, visual attacks, and cooperate on world bosses!
             </p>
             
             <div class="space-y-2">
               <div class="flex gap-2">
-                <input id="multi-join-id" type="text" placeholder="Enter Friend's Host Code" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500 font-mono">
-                <button onclick="game.net.joinRoom()" class="bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold px-4 rounded text-xs transition-colors">Join</button>
+                <input id="multi-join-id" type="text" placeholder="Enter Friend's Host Code" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-teal-500 font-mono">
+                <button onclick="game.net.joinRoom()" class="bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold px-4 rounded text-xs transition-colors">Join</button>
               </div>
               <div class="flex items-center justify-between text-xs pt-1">
-                <button onclick="game.net.hostRoom()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded text-xs transition-colors">Host Room</button>
+                <button onclick="game.net.hostRoom()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded text-xs transition-colors">Host Room</button>
                 <div class="text-right">
                   <div class="text-[10px] text-slate-400">Your Connection Code:</div>
-                  <div class="font-mono text-amber-400 font-bold text-xs" id="multi-my-code">Not Hosting</div>
+                  <div class="font-mono text-emerald-400 font-bold text-xs" id="multi-my-code">Not Hosting</div>
                 </div>
               </div>
             </div>
@@ -325,11 +361,11 @@
           <!-- Social/Guild and Friends list -->
           <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="font-bold text-slate-300">Active Guild</span>
-              <button onclick="game.social.createGuild()" class="text-amber-400 hover:underline text-[10px]"><i class="fa-solid fa-plus mr-1"></i>Create</button>
+              <span class="font-bold text-slate-300">Active Guild Alliance</span>
+              <button onclick="game.social.createGuild()" class="text-amber-400 hover:underline text-[10px]"><i class="fa-solid fa-plus mr-1"></i>Create Guild</button>
             </div>
-            <div id="guild-status" class="bg-slate-900/60 p-2.5 rounded text-[11px] text-slate-400">
-              You are currently Guildless.
+            <div id="guild-status" class="bg-slate-900/60 p-2.5 rounded text-[11px] text-slate-400 flex flex-col gap-2">
+              <span>You are currently Guildless. Join your friend's lobby, then click "Create Guild" or "Join Ally" to team up!</span>
             </div>
           </div>
         </div>
@@ -338,68 +374,104 @@
 
     <!-- ACTION SKILLS OVERLAY BAR -->
     <div class="absolute bottom-4 right-4 flex items-end gap-3 pointer-events-none z-20">
-      <div class="flex gap-2 bg-slate-900/80 backdrop-blur-md p-2 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/85">
-        <!-- Skill 1: Blade Storm -->
-        <button onclick="game.player.castSkill(0)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-yellow-500 transition-colors">
-          <i class="fa-solid fa-arrows-spin text-amber-500 text-base"></i>
-          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S1</span>
+      <div class="flex gap-2 bg-slate-900/90 backdrop-blur-md p-2 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/85">
+        <!-- Skill 1: Flame Slash (FS) -->
+        <button onclick="game.castSkill(0)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-yellow-500 transition-colors">
+          <i class="fa-solid fa-fire-flame-curved text-amber-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-black">FS</span>
           <div id="skill-cooldown-0" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-amber-500 opacity-0 transition-opacity">10s</div>
         </button>
-        <!-- Skill 2: Hellfire Strike -->
-        <button onclick="game.player.castSkill(1)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-red-500 transition-colors">
-          <i class="fa-solid fa-fire text-red-500 text-base"></i>
-          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S2</span>
+        <!-- Skill 2: Hellfire Strike (HFS) -->
+        <button onclick="game.castSkill(1)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-red-500 transition-colors">
+          <i class="fa-solid fa-volcano text-red-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-black">HFS</span>
           <div id="skill-cooldown-1" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-red-500 opacity-0 transition-opacity">15s</div>
         </button>
-        <!-- Skill 3: Lightning Dash -->
-        <button onclick="game.player.castSkill(2)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-cyan-500 transition-colors">
-          <i class="fa-solid fa-bolt text-cyan-400 text-base"></i>
-          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S3</span>
+        <!-- Skill 3: Speed Sword -->
+        <button onclick="game.castSkill(2)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-cyan-500 transition-colors">
+          <i class="fa-solid fa-wind text-cyan-400 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-black">SPD</span>
           <div id="skill-cooldown-2" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-cyan-400 opacity-0 transition-opacity">6s</div>
         </button>
-        <!-- Skill 4: Earth Heal -->
-        <button onclick="game.player.castSkill(3)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-green-500 transition-colors">
-          <i class="fa-solid fa-heart-pulse text-green-500 text-base"></i>
-          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S4</span>
+        <!-- Skill 4: Earth's Will -->
+        <button onclick="game.castSkill(3)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-green-500 transition-colors">
+          <i class="fa-solid fa-mountain text-green-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-black">WILL</span>
           <div id="skill-cooldown-3" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-green-500 opacity-0 transition-opacity">20s</div>
         </button>
       </div>
     </div>
 
-    <!-- CO-OP WORLD CHAT -->
-    <div class="absolute bottom-4 left-4 w-72 md:w-80 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-lg shadow-black/85">
+    <!-- COLLAPSIBLE WORLD CHAT -->
+    <div id="chat-container" class="absolute bottom-4 left-4 w-72 md:w-80 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-lg shadow-black/85 transition-all duration-300">
       <div class="px-3 py-1.5 border-b border-slate-800 bg-slate-950/40 flex justify-between items-center">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-comments mr-1.5"></i>Lobby Chat</span>
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <div class="flex items-center gap-2">
+          <!-- Chat minimize/maximize toggle -->
+          <button onclick="game.social.toggleChat()" class="text-slate-400 hover:text-slate-200 px-1 font-bold">
+            <span id="chat-toggle-icon">_</span>
+          </button>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </div>
       </div>
-      <div id="chat-messages" class="h-28 overflow-y-auto p-2 space-y-1 text-xs font-medium">
-        <div class="text-slate-500 italic">[System] Welcome to Slayer Legends 3D! Open the Multiplayer tab to sync monsters, bosses, and items with friends.</div>
+      <div id="chat-body" class="flex flex-col transition-all duration-300 max-h-40">
+        <div id="chat-messages" class="h-28 overflow-y-auto p-2 space-y-1 text-xs font-medium">
+          <div class="text-slate-500 italic">[System] Connected to Global Cloud Synchronization Lobby. Set up a connection in [CO-OP] to match with friends instantly.</div>
+        </div>
+        <form id="chat-form" onsubmit="game.social.sendChatMessage(event)" class="flex border-t border-slate-800">
+          <input id="chat-input" type="text" placeholder="Press Enter to send chat..." class="flex-1 bg-slate-950 text-xs text-slate-200 px-3 py-2 outline-none focus:bg-slate-900">
+          <button type="submit" class="bg-amber-500 text-slate-950 font-bold px-3 py-2 hover:bg-amber-600 transition-colors text-xs">Send</button>
+        </form>
       </div>
-      <form id="chat-form" onsubmit="game.social.sendChatMessage(event)" class="flex border-t border-slate-800">
-        <input id="chat-input" type="text" placeholder="Press Enter to send chat..." class="flex-1 bg-slate-950 text-xs text-slate-200 px-3 py-2 outline-none focus:bg-slate-900">
-        <button type="submit" class="bg-amber-500 text-slate-950 font-bold px-3 py-2 hover:bg-amber-600 transition-colors text-xs">Send</button>
-      </form>
     </div>
 
     <!-- GACHA CARDS REVEAL MODAL -->
     <div id="gacha-reveal-modal" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center pointer-events-auto z-50 p-6 backdrop-blur-lg">
       <h2 class="cinzel text-2xl text-amber-400 font-bold tracking-widest mb-2 animate-bounce">Summon Completed!</h2>
-      <p class="text-xs text-slate-400 mb-8">You successfully summoned the following mystical items</p>
+      <p class="text-xs text-slate-400 mb-8">You successfully summoned the following mythical items</p>
       
       <div id="gacha-reveal-grid" class="grid grid-cols-5 gap-3 max-w-2xl mb-8"></div>
       
       <button onclick="game.ui.closeGachaReveal()" class="bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-black px-8 py-3 rounded-xl transition-all shadow-lg shadow-amber-500/20 hover:scale-105 uppercase tracking-wider text-xs">Confirm Summon</button>
     </div>
+
+    <!-- CUSTOM PREMIUM DIALOG MODAL -->
+    <div id="custom-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 pointer-events-auto">
+      <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-sm w-full shadow-2xl shadow-black">
+        <h3 id="modal-title" class="cinzel text-amber-400 font-bold text-lg border-b border-slate-800 pb-2">Notice</h3>
+        <p id="modal-text" class="text-xs text-slate-300 mt-4 leading-relaxed"></p>
+        <div class="flex justify-end mt-6">
+          <button onclick="game.closeModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs transition-all">Close</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- PeerJS WebRTC API -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Standard environmental fallback config for client execution
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+      apiKey: "",
+      authDomain: "default-app-id.firebaseapp.com",
+      projectId: "default-app-id",
+      storageBucket: "default-app-id.appspot.com",
+      messagingSenderId: "12345",
+      appId: "1:12345:web:12345"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
     /*
       =========================================
-      SLAYER LEGENDS 3D MMO CO-OP WORLD ENGINE
+      SLAYER LEGENDS 3D MMO CLOUD WORLD ENGINE
       =========================================
     */
 
@@ -475,28 +547,64 @@
 
     const SUMMON_ITEMS = {
       weapon: [
-        { name: "Bronze Blade", rarity: "Common", multiplier: 1.2, color: "text-slate-400" },
-        { name: "Silver Slasher", rarity: "Uncommon", multiplier: 1.8, color: "text-green-400" },
-        { name: "Steel Broadsword", rarity: "Rare", multiplier: 2.8, color: "text-sky-400" },
-        { name: "Dragon Tooth Glaive", rarity: "Epic", multiplier: 5.5, color: "text-purple-400" },
-        { name: "Excalibur Reborn", rarity: "Legendary", multiplier: 14.0, color: "text-amber-400" },
-        { name: "Infinity Apocalypse", rarity: "Mythic", multiplier: 50.0, color: "text-red-500 glow-mythic" }
+        { name: "Grade 4 Common Wood Sword", rarity: "Common", level: 1, multiplier: 1.2, color: "text-slate-400" },
+        { name: "Grade 3 Common Bronze Sword", rarity: "Common", level: 1, multiplier: 1.5, color: "text-slate-400" },
+        { name: "Grade 2 Common Iron Sword", rarity: "Common", level: 1, multiplier: 1.8, color: "text-slate-400" },
+        { name: "Grade 1 Common Steel Sword", rarity: "Common", level: 1, multiplier: 2.2, color: "text-slate-400" },
+        { name: "Grade 4 Uncommon Rapier", rarity: "Uncommon", level: 1, multiplier: 2.8, color: "text-green-400" },
+        { name: "Grade 3 Uncommon Glaive", rarity: "Uncommon", level: 1, multiplier: 3.5, color: "text-green-400" },
+        { name: "Grade 2 Uncommon Halberd", rarity: "Uncommon", level: 1, multiplier: 4.2, color: "text-green-400" },
+        { name: "Grade 1 Uncommon Claymore", rarity: "Uncommon", level: 1, multiplier: 5.0, color: "text-green-400" },
+        { name: "Grade 4 Rare Mithril Saber", rarity: "Rare", level: 1, multiplier: 6.2, color: "text-sky-400" },
+        { name: "Grade 3 Rare Adamant Katana", rarity: "Rare", level: 1, multiplier: 7.8, color: "text-sky-400" },
+        { name: "Grade 2 Rare Orichalcum Dagger", rarity: "Rare", level: 1, multiplier: 9.5, color: "text-sky-400" },
+        { name: "Grade 1 Rare Crystal Greatsword", rarity: "Rare", level: 1, multiplier: 11.5, color: "text-sky-400" },
+        { name: "Grade 4 Epic Dragon Saber", rarity: "Epic", level: 1, multiplier: 14.5, color: "text-purple-400" },
+        { name: "Grade 3 Epic Shadow Blade", rarity: "Epic", level: 1, multiplier: 18.0, color: "text-purple-400" },
+        { name: "Grade 2 Epic Void Slasher", rarity: "Epic", level: 1, multiplier: 22.0, color: "text-purple-400" },
+        { name: "Grade 1 Epic Chaos Harvester", rarity: "Epic", level: 1, multiplier: 27.0, color: "text-purple-400" },
+        { name: "Grade 4 Legendary Demonic Edge", rarity: "Legendary", level: 1, multiplier: 35.0, color: "text-amber-400" },
+        { name: "Grade 3 Legendary Heaven Pillar", rarity: "Legendary", level: 1, multiplier: 45.0, color: "text-amber-400" },
+        { name: "Grade 2 Legendary Star Dust", rarity: "Legendary", level: 1, multiplier: 58.0, color: "text-amber-400" },
+        { name: "Grade 1 Legendary Doom Cleaver", rarity: "Legendary", level: 1, multiplier: 75.0, color: "text-amber-400" },
+        { name: "Mythic Grade 4 (M4) Sword", rarity: "Mythic", level: 1, multiplier: 110.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 3 (M3) Sword", rarity: "Mythic", level: 1, multiplier: 160.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 2 (M2) Sword", rarity: "Mythic", level: 1, multiplier: 230.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 1 (M1) Sword", rarity: "Mythic", level: 1, multiplier: 350.0, color: "text-red-500 glow-mythic" }
       ],
       accessory: [
-        { name: "Iron Band", rarity: "Common", multiplier: 1.1, color: "text-slate-400" },
-        { name: "Jade Ring", rarity: "Uncommon", multiplier: 1.4, color: "text-green-400" },
-        { name: "Star Pendant", rarity: "Rare", multiplier: 2.0, color: "text-sky-400" },
-        { name: "Vampiric Amulet", rarity: "Epic", multiplier: 3.8, color: "text-purple-400" },
-        { name: "Heavenly Emblem", rarity: "Legendary", multiplier: 9.0, color: "text-amber-400" },
-        { name: "God Slayer Mark", rarity: "Mythic", multiplier: 32.0, color: "text-red-500 glow-mythic" }
+        { name: "Grade 4 Common Iron Band", rarity: "Common", level: 1, multiplier: 1.1, color: "text-slate-400" },
+        { name: "Grade 3 Common Copper Band", rarity: "Common", level: 1, multiplier: 1.25, color: "text-slate-400" },
+        { name: "Grade 2 Common Steel Band", rarity: "Common", level: 1, multiplier: 1.4, color: "text-slate-400" },
+        { name: "Grade 1 Common Silver Band", rarity: "Common", level: 1, multiplier: 1.6, color: "text-slate-400" },
+        { name: "Grade 4 Uncommon Jade Ring", rarity: "Uncommon", level: 1, multiplier: 1.85, color: "text-green-400" },
+        { name: "Grade 3 Uncommon Amber Ring", rarity: "Uncommon", level: 1, multiplier: 2.1, color: "text-green-400" },
+        { name: "Grade 2 Uncommon Emerald Ring", rarity: "Uncommon", level: 1, multiplier: 2.4, color: "text-green-400" },
+        { name: "Grade 1 Uncommon Sapphire Ring", rarity: "Uncommon", level: 1, multiplier: 2.8, color: "text-green-400" },
+        { name: "Grade 4 Rare Ruby Amulet", rarity: "Rare", level: 1, multiplier: 3.3, color: "text-sky-400" },
+        { name: "Grade 3 Rare Opal Pendant", rarity: "Rare", level: 1, multiplier: 3.9, color: "text-sky-400" },
+        { name: "Grade 2 Rare Amethyst Seal", rarity: "Rare", level: 1, multiplier: 4.6, color: "text-sky-400" },
+        { name: "Grade 1 Rare Diamond Signet", rarity: "Rare", level: 1, multiplier: 5.4, color: "text-sky-400" },
+        { name: "Grade 4 Epic Dragon Emblem", rarity: "Epic", level: 1, multiplier: 6.4, color: "text-purple-400" },
+        { name: "Grade 3 Epic Shadow Crest", rarity: "Epic", level: 1, multiplier: 7.6, color: "text-purple-400" },
+        { name: "Grade 2 Epic Void Choker", rarity: "Epic", level: 1, multiplier: 9.0, color: "text-purple-400" },
+        { name: "Grade 1 Epic Chaos Catalyst", rarity: "Epic", level: 1, multiplier: 10.8, color: "text-purple-400" },
+        { name: "Grade 4 Legendary Demon Ring", rarity: "Legendary", level: 1, multiplier: 13.0, color: "text-amber-400" },
+        { name: "Grade 3 Legendary Heaven Seal", rarity: "Legendary", level: 1, multiplier: 16.0, color: "text-amber-400" },
+        { name: "Grade 2 Legendary Solar Core", rarity: "Legendary", level: 1, multiplier: 20.0, color: "text-amber-400" },
+        { name: "Grade 1 Legendary Lunar Tear", rarity: "Legendary", level: 1, multiplier: 25.0, color: "text-amber-400" },
+        { name: "Mythic Grade 4 (M4) Accessory", rarity: "Mythic", level: 1, multiplier: 35.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 3 (M3) Accessory", rarity: "Mythic", level: 1, multiplier: 48.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 2 (M2) Accessory", rarity: "Mythic", level: 1, multiplier: 65.0, color: "text-red-500 glow-mythic" },
+        { name: "Mythic Grade 1 (M1) Accessory", rarity: "Mythic", level: 1, multiplier: 90.0, color: "text-red-500 glow-mythic" }
       ],
       spirit: [
-        { name: "Tiny Spark", rarity: "Common", multiplier: 1.05, color: "text-slate-400", floatColor: 0x94a3b8 },
-        { name: "Breeze Fairy", rarity: "Uncommon", multiplier: 1.15, color: "text-green-400", floatColor: 0x4ade80 },
-        { name: "Glimmer Wisp", rarity: "Rare", multiplier: 1.3, color: "text-sky-400", floatColor: 0x38bdf8 },
-        { name: "Cinder Phoenix", rarity: "Epic", multiplier: 1.6, color: "text-purple-400", floatColor: 0xc084fc },
-        { name: "Astral Celestial", rarity: "Legendary", multiplier: 2.2, color: "text-amber-400", floatColor: 0xfacc15 },
-        { name: "Chaos Leviathan", rarity: "Mythic", multiplier: 4.5, color: "text-red-500 glow-mythic", floatColor: 0xf43f5e }
+        { name: "Todd (Farm Gold)", rarity: "Rare", level: 1, multiplier: 1.5, type: 'gold', color: "text-sky-400", floatColor: 0xeab308, desc: "+100% Gold loot multi." },
+        { name: "Luga (Farm EXP)", rarity: "Rare", level: 1, multiplier: 1.5, type: 'exp', color: "text-sky-400", floatColor: 0x22c55e, desc: "+100% Experience gains." },
+        { name: "Mum (Mob Damage)", rarity: "Epic", level: 1, multiplier: 1.8, type: 'mobDmg', color: "text-purple-400", floatColor: 0xa855f7, desc: "+80% Damage vs normal mobs." },
+        { name: "Noah (Universal Multiplier)", rarity: "Legendary", level: 1, multiplier: 2.2, type: 'flatDmg', color: "text-amber-400", floatColor: 0x38bdf8, desc: "+120% flat damage multiplier." },
+        { name: "Lolo (Wind Cooldown)", rarity: "Legendary", level: 1, multiplier: 2.2, type: 'cooldown', color: "text-amber-400", floatColor: 0x10b981, desc: "-30% Skills Cooldown." },
+        { name: "Sala (Fire Boss Slayer)", rarity: "Mythic", level: 1, multiplier: 4.5, type: 'bossDmg', color: "text-red-500 glow-mythic", floatColor: 0xf43f5e, desc: "+150% Damage on giant bosses." }
       ]
     };
 
@@ -507,7 +615,6 @@
         this.init3D();
         this.initManagers();
         this.setupEvents();
-        this.loop();
       }
 
       initData() {
@@ -516,8 +623,8 @@
           level: 1,
           exp: 0,
           gold: 500,
-          diamonds: 1000,
-          orbs: 0,
+          diamonds: 3000, 
+          orbs: 0, 
           
           stats: {
             atk: 1,
@@ -546,6 +653,15 @@
             damageRelic: 0
           },
 
+          blackOrb: {
+            level: 1,
+            bossBonus: 0.0,
+            normalBonus: 0.0,
+            forgingActive: false,
+            forgingTimeLeft: 0,
+            forgingProgress: 0
+          },
+
           guild: null,
           friends: [],
           autoBattle: true,
@@ -568,28 +684,55 @@
         
         const equippedW = this.player.inventory.weapons[this.player.equipped.weapon];
         const equippedA = this.player.inventory.accessories[this.player.equipped.accessory];
-        const weaponMult = equippedW ? equippedW.multiplier : 1.0;
-        const accMult = equippedA ? equippedA.multiplier : 1.0;
+        
+        // Account for enhancement levels
+        const wLvlMult = equippedW ? (1 + (equippedW.level - 1) * 0.1) : 1.0;
+        const aLvlMult = equippedA ? (1 + (equippedA.level - 1) * 0.1) : 1.0;
 
-        let spiritMult = 1.0;
+        const weaponMult = equippedW ? (equippedW.multiplier * wLvlMult) : 1.0;
+        const accMult = equippedA ? (equippedA.multiplier * aLvlMult) : 1.0;
+
+        let spiritAtkMult = 1.0;
+        let spiritGoldMult = 1.0;
+        let spiritExpMult = 1.0;
+        let spiritMobDmgMult = 1.0;
+        let spiritBossDmgMult = 1.0;
+        let spiritCdReduction = 0.0;
+
         if (this.player.equipped.spirit !== null) {
-          const equippedS = this.player.inventory.spirits[this.player.equipped.spirit];
-          if (equippedS) spiritMult = equippedS.multiplier;
+          const eqS = this.player.inventory.spirits[this.player.equipped.spirit];
+          if (eqS) {
+            const sLvlMult = 1 + (eqS.level - 1) * 0.1;
+            const trueMult = eqS.multiplier * sLvlMult;
+            if (eqS.type === 'flatDmg') spiritAtkMult = trueMult;
+            if (eqS.type === 'gold') spiritGoldMult = 2.0;
+            if (eqS.type === 'exp') spiritExpMult = 2.0;
+            if (eqS.type === 'mobDmg') spiritMobDmgMult = 1.8;
+            if (eqS.type === 'cooldown') spiritCdReduction = 0.3;
+            if (eqS.type === 'bossDmg') spiritBossDmgMult = 2.5;
+          }
         }
 
         const relicAtkBonus = this.player.relics.damageRelic * 0.15;
         const relicCritBonus = this.player.relics.critRelic * 0.5;
         const relicGoldBonus = this.player.relics.goldRelic * 0.2;
 
+        const blackOrbBossMult = 1 + this.player.blackOrb.bossBonus;
+        const blackOrbNormalMult = 1 + this.player.blackOrb.normalBonus;
+
         this.totalStats = {
           maxHp: Math.floor((100 + stats.hp * 35) * accMult),
-          atk: Math.floor((10 + stats.atk * 8) * weaponMult * spiritMult * (1 + relicAtkBonus)),
+          atk: Math.floor((10 + stats.atk * 8) * weaponMult * spiritAtkMult * (1 + relicAtkBonus)),
           hpRec: Math.floor(1 + stats.hpRec * 1.5),
           critChance: 5 + (stats.critChance * 0.2) + relicCritBonus,
           critDmg: 150 + (stats.critDmg * 5),
           dsChance: (stats.dsChance * 0.1),
           dsDmg: 300 + (stats.dsDmg * 10),
-          goldBonus: 1 + relicGoldBonus
+          goldBonus: (1 + relicGoldBonus) * spiritGoldMult,
+          expBonus: spiritExpMult,
+          mobDmgMult: spiritMobDmgMult * blackOrbNormalMult,
+          bossDmgMult: spiritBossDmgMult * blackOrbBossMult,
+          cdReduction: spiritCdReduction
         };
       }
 
@@ -617,14 +760,12 @@
         const gridHelper = new THREE.GridHelper(200, 100, 0x1e293b, 0x0f172a);
         this.scene.add(gridHelper);
 
-        // Player geometry
         const playerGeo = new THREE.CylinderGeometry(0.5, 0.6, 1.8, 8);
         const playerMat = new THREE.MeshLambertMaterial({ color: 0xeab308 });
         this.playerMesh = new THREE.Mesh(playerGeo, playerMat);
         this.playerMesh.position.set(0, 0.9, 0);
         this.scene.add(this.playerMesh);
 
-        // Familiar spirit mesh
         const spiritGeo = new THREE.SphereGeometry(0.25, 8, 8);
         const spiritMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         this.spiritMesh = new THREE.Mesh(spiritGeo, spiritMat);
@@ -641,11 +782,16 @@
         });
       }
 
-      initManagers() {
+      async initManagers() {
         this.ui = new UIManager(this);
         this.summon = new SummonManager(this);
         this.net = new NetworkManager(this);
         this.social = new SocialManager(this);
+
+        // Await secure anonymous authentication before loop launches
+        await this.net.initFirebase();
+        this.ui.updateHUD();
+        this.loop();
       }
 
       setupEvents() {
@@ -657,9 +803,18 @@
         window.addEventListener('keyup', (e) => this.keys[e.key.toLowerCase()] = false);
       }
 
+      showModal(title, text) {
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-text').innerText = text;
+        document.getElementById('custom-modal').classList.remove('hidden');
+      }
+
+      closeModal() {
+        document.getElementById('custom-modal').classList.add('hidden');
+      }
+
       spawnMonster(customId = null, customX = null, customZ = null, customIsBoss = null) {
-        // Limit total active monsters to keep performance optimized
-        if (this.monsters3D.length >= 10 && !customId) return;
+        if (this.monsters3D.length >= 8 && !customId) return;
 
         const x = customX !== null ? customX : (Math.random() - 0.5) * 50;
         const z = customZ !== null ? customZ : (Math.random() - 0.5) * 50;
@@ -691,27 +846,45 @@
         this.monsters3D.push(newMon);
         this.ui.updateMonsterCount();
 
-        // If I am hosting, sync spawn info to peer connections
         if (this.net.isHost && !customId) {
           this.net.broadcastMonsterSpawn(newMon);
         }
       }
 
       loop() {
-        requestAnimationFrame(() => this.loop());
-
         const dt = 0.016;
         
-        // Update Skill Cooldown durations
         for (let i = 0; i < 4; i++) {
           if (this.player.skillCooldowns[i] > 0) {
-            this.player.skillCooldowns[i] -= dt;
+            this.player.skillCooldowns[i] -= dt * (1 + this.totalStats.cdReduction);
             if (this.player.skillCooldowns[i] < 0) this.player.skillCooldowns[i] = 0;
             this.ui.updateSkillCooldownUI(i, this.player.skillCooldowns[i]);
           }
         }
 
-        // Apply health recovery over time
+        if (this.player.blackOrb.forgingActive) {
+          this.player.blackOrb.forgingTimeLeft -= dt;
+          const totalDuration = this.player.blackOrb.level * 5;
+          const progressPct = ((totalDuration - this.player.blackOrb.forgingTimeLeft) / totalDuration) * 100;
+          
+          this.player.blackOrb.forgingProgress = Math.min(100, progressPct);
+          document.getElementById('orb-forging-progress').style.width = `${this.player.blackOrb.forgingProgress}%`;
+          document.getElementById('orb-forging-time').innerText = `${Math.ceil(this.player.blackOrb.forgingTimeLeft)}s`;
+
+          if (this.player.blackOrb.forgingTimeLeft <= 0) {
+            this.player.blackOrb.forgingActive = false;
+            this.player.blackOrb.level += 1;
+            this.player.blackOrb.bossBonus += 0.20; 
+            this.player.blackOrb.normalBonus += 0.15; 
+            this.sound.play('levelUp');
+            this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 2, 0)), "BLACK ORB ASCENDED!", "levelUp");
+            document.getElementById('orb-forging-bar-container').classList.add('hidden');
+            document.getElementById('btn-forge-orb').removeAttribute('disabled');
+            this.ui.updateHUD();
+            this.ui.updateBlackOrbUI();
+          }
+        }
+
         if (this.player.hp < this.totalStats.maxHp) {
           this.player.hp += this.totalStats.hpRec * dt;
           if (this.player.hp > this.totalStats.maxHp) this.player.hp = this.totalStats.maxHp;
@@ -721,10 +894,8 @@
         let dz = 0;
         const speed = 7.5;
 
-        // Player inputs and auto-target loop
         if (this.player.autoBattle) {
           if (!this.player.targetEnemy && this.monsters3D.length > 0) {
-            // Find closest monster
             let closest = null;
             let minDist = Infinity;
             this.monsters3D.forEach(m => {
@@ -739,7 +910,6 @@
 
           if (this.player.targetEnemy) {
             const target = this.player.targetEnemy;
-            // Verify target still exists in active array
             const exists = this.monsters3D.some(m => m.id === target.id);
             if (!exists) {
               this.player.targetEnemy = null;
@@ -770,7 +940,6 @@
         this.player.z += dz * speed * dt;
         this.playerMesh.position.set(this.player.x, 0.9, this.player.z);
 
-        // Position spirit
         if (this.player.equipped.spirit !== null) {
           const time = Date.now() * 0.003;
           this.spiritMesh.position.set(
@@ -782,19 +951,16 @@
           this.spiritMesh.position.set(0, -99, 0);
         }
 
-        // Camera positioning tracking
         const camTargetX = this.player.x;
         const camTargetZ = this.player.z + 18;
         this.camera.position.x += (camTargetX - this.camera.position.x) * 0.1;
         this.camera.position.z += (camTargetZ - this.camera.position.z) * 0.1;
         this.camera.lookAt(this.player.x, 0.8, this.player.z);
 
-        // Host handles world entity spawn tick, Clients receive it over WebRTC
-        if (this.net.isHost || !this.net.peer) {
+        if (this.net.isHost || !this.net.lobbyId) {
           if (this.monsters3D.length < 5) {
             this.spawnMonster();
           }
-          // Move monsters slightly towards closest visible player
           this.monsters3D.forEach((mon) => {
             let targetPlayer = this.player;
             let targetDist = Math.sqrt((this.player.x - mon.x)**2 + (this.player.z - mon.z)**2);
@@ -813,7 +979,6 @@
               mon.mesh.position.set(mon.x, mon.mesh.position.y, mon.z);
             }
           });
-          // Host sends monster positions to all clients
           if (this.net.isHost) {
             this.net.broadcastMonsterPositions();
           }
@@ -822,6 +987,7 @@
         this.net.broadcastState();
         this.renderScreenProjections();
         this.renderer.render(this.scene, this.camera);
+        requestAnimationFrame(() => this.loop());
       }
 
       executeAttack(target) {
@@ -830,12 +996,18 @@
 
         setTimeout(() => { this.player.isAttacking = false; }, 320);
 
-        // Basic swing rotate animation
         const initialRot = this.playerMesh.rotation.y;
         this.playerMesh.rotation.y += 0.8;
         setTimeout(() => { this.playerMesh.rotation.y = initialRot; }, 120);
 
-        let damage = this.totalStats.atk;
+        let baseDmg = this.totalStats.atk;
+        if (target.isBoss) {
+          baseDmg = Math.floor(baseDmg * this.totalStats.bossDmgMult);
+        } else {
+          baseDmg = Math.floor(baseDmg * this.totalStats.mobDmgMult);
+        }
+
+        let damage = baseDmg;
         let isCrit = Math.random() * 100 < this.totalStats.critChance;
         let isDS = false;
 
@@ -852,11 +1024,8 @@
           this.sound.play('hit');
         }
 
-        // Apply hit on targeted entity
         target.hp -= damage;
         this.spawnDamageText(target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), damage, isDS ? 'ds' : (isCrit ? 'crit' : 'normal'));
-
-        // Broadcast raw attack to peer connections
         this.net.broadcastAttackHit(target.id, damage, isDS ? 'ds' : (isCrit ? 'crit' : 'normal'));
 
         if (target.hp <= 0) {
@@ -865,7 +1034,6 @@
       }
 
       handleMonsterDeath(target) {
-        // Clean up from active 3D array
         this.scene.remove(target.mesh);
         this.monsters3D = this.monsters3D.filter(m => m.id !== target.id);
         this.ui.updateMonsterCount();
@@ -874,19 +1042,20 @@
           this.player.targetEnemy = null;
         }
 
-        // Rewards logic
         const goldLoot = Math.floor((target.isBoss ? 300 : 50) * this.player.level * this.totalStats.goldBonus);
         const diamondLoot = target.isBoss ? 50 : 10;
-        const expGained = target.isBoss ? 300 : 40;
+        const expGained = Math.floor((target.isBoss ? 300 : 40) * this.totalStats.expBonus);
+        const orbsLoot = target.isBoss ? 5 : 1; 
 
         this.player.gold += goldLoot;
         this.player.diamonds += diamondLoot;
         this.player.exp += expGained;
+        this.player.orbs += orbsLoot;
 
         this.spawnDamageText(this.playerMesh.position.clone(), `+${goldLoot} Gold`, 'gold');
         this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 0.4, 0)), `+${diamondLoot} Gems`, 'gems');
+        this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 0.8, 0)), `+${orbsLoot} Black Mana`, 'ds');
 
-        // Check levels
         const reqExp = this.player.level * 100;
         if (this.player.exp >= reqExp) {
           this.player.exp -= reqExp;
@@ -896,7 +1065,6 @@
           this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 1.8, 0)), "LEVEL UP!", "levelUp");
         }
 
-        // Broadcast target death to force removal across other player screens
         this.net.broadcastMonsterDeath(target.id);
         this.ui.updateHUD();
       }
@@ -980,7 +1148,7 @@
       pull(bannerType, count) {
         const price = bannerType === 'spirit' ? (count === 5 ? 700 : 150) : (count === 10 ? 900 : 100);
         if (this.game.player.diamonds < price) {
-          alert("Insufficient Diamonds! Hunt monsters or Ascend to earn more.");
+          this.game.showModal("Insufficient Diamonds", "Complete stage objectives or Ascend to gather diamonds.");
           return;
         }
 
@@ -996,11 +1164,11 @@
           const rand = Math.random() * 100;
           let selected = bannerItems[0];
 
-          if (rand < 0.05) selected = bannerItems[5];
-          else if (rand < 0.5) selected = bannerItems[4];
-          else if (rand < 3.0) selected = bannerItems[3];
-          else if (rand < 15.0) selected = bannerItems[2];
-          else if (rand < 45.0) selected = bannerItems[1];
+          if (rand < 0.05) selected = bannerItems[bannerItems.length - 1]; 
+          else if (rand < 0.3) selected = bannerItems[Math.max(0, bannerItems.length - 2)];
+          else if (rand < 1.5) selected = bannerItems[Math.max(0, bannerItems.length - 5)];
+          else if (rand < 5.0) selected = bannerItems[Math.max(0, bannerItems.length - 8)];
+          else if (rand < 20.0) selected = bannerItems[Math.max(0, Math.floor(bannerItems.length / 2))];
 
           const listName = bannerType === 'weapon' ? 'weapons' : (bannerType === 'accessory' ? 'accessories' : 'spirits');
           this.game.player.inventory[listName].push(JSON.parse(JSON.stringify(selected)));
@@ -1036,10 +1204,30 @@
         this.selectedGearType = null;
         
         this.initStatList();
-        this.updateHUD();
+        this.updateBlackOrbUI();
+        
+        // Open dashboard on load
+        this.changeTab('slayer');
       }
 
       changeTab(tabId) {
+        const sidePanel = document.getElementById('side-panel');
+
+        // Toggle functionality: close if clicking active tab
+        if (this.currentTab === tabId && !sidePanel.classList.contains('translate-x-full')) {
+          sidePanel.classList.add('translate-x-full');
+          document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('bg-slate-800', 'text-amber-400');
+            btn.classList.add('text-slate-400');
+          });
+          this.currentTab = null;
+          return;
+        }
+
+        // Open panel
+        sidePanel.classList.remove('translate-x-full');
+        this.currentTab = tabId;
+
         document.querySelectorAll('.tab-btn').forEach(btn => {
           btn.classList.remove('bg-slate-800', 'text-amber-400');
           btn.classList.add('text-slate-400');
@@ -1061,9 +1249,9 @@
 
         const titles = {
           slayer: ["Slayer Stats", "Gold enhancements"],
-          gear: ["Inventory & Armory", "Equip weapon skins"],
-          summon: ["Summon Portal", "Acquire legend weapons"],
-          growth: ["Core Growth System", "Ancient relics & Orbs"],
+          gear: ["Inventory & Armory", "Equip & Combine your items"],
+          summon: ["Summon Portal", "Acquire legendary weapons & accessories"],
+          growth: ["Core Growth System", "Ancient relics & Black Orb"],
           multiplayer: ["Co-Op Worlds", "Peer lobby hosting sync"]
         };
         
@@ -1098,9 +1286,14 @@
           let colorBorder = isEquipped ? "border-amber-400 bg-amber-500/10" : "border-slate-800 bg-slate-950/60";
           btn.className = `w-full aspect-square border rounded-xl flex flex-col items-center justify-center p-2 text-center relative hover:border-slate-500 transition-all ${colorBorder}`;
 
+          // Format multiplier display with Enhancement level
+          const curLvl = item.level || 1;
+          const trueMulti = (item.multiplier * (1 + (curLvl - 1) * 0.1)).toFixed(2);
+
           btn.innerHTML = `
             <div class="text-[8px] uppercase font-bold text-slate-500">${item.rarity}</div>
             <div class="font-extrabold text-[10px] line-clamp-2 ${item.color} mt-0.5 leading-tight">${item.name}</div>
+            <div class="text-[8px] text-slate-400 mt-1">Lv.${curLvl}</div>
             ${isEquipped ? `<span class="absolute -top-1.5 -right-1.5 bg-amber-500 text-slate-950 text-[8px] font-black px-1 rounded-full uppercase">E</span>` : ''}
           `;
 
@@ -1120,7 +1313,12 @@
         document.getElementById('gear-info-name').innerText = item.name;
         document.getElementById('gear-info-name').className = `font-bold ${item.color}`;
         document.getElementById('gear-info-rarity').innerText = item.rarity;
-        document.getElementById('gear-info-desc').innerText = `Multiplies damage or defense attributes by x${item.multiplier} multiplier.`;
+        
+        const curLvl = item.level || 1;
+        const trueMulti = (item.multiplier * (1 + (curLvl - 1) * 0.1)).toFixed(1);
+        const enhanceCost = Math.floor(100 + Math.pow(curLvl, 1.8) * 50);
+
+        document.getElementById('gear-info-desc').innerText = item.desc || `Enhances combat attributes by a factor of x${trueMulti}. Enhance Cost: ${enhanceCost.toLocaleString()} Gold.`;
       }
 
       closeGachaReveal() {
@@ -1159,7 +1357,7 @@
                 <div class="text-[10px] text-slate-400 mt-0.5">Lv. <span id="stat-lv-${st.key}">${currentVal}</span></div>
               </div>
             </div>
-            <button onclick="game.player.upgradeStat('${st.key}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition-colors flex flex-col items-center min-w-[70px]">
+            <button onclick="game.upgradeStat('${st.key}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition-colors flex flex-col items-center min-w-[70px]">
               <span>Upgrade</span>
               <span class="text-[9px] font-bold"><i class="fa-solid fa-coins mr-1"></i><span id="stat-cost-${st.key}">${cost}</span></span>
             </button>
@@ -1183,6 +1381,7 @@
         const pct = (this.game.player.exp / reqExp) * 100;
         document.getElementById('hud-exp-bar').style.width = `${pct}%`;
         document.getElementById('hud-exp-txt').innerText = `EXP: ${fmt(this.game.player.exp)} / ${fmt(reqExp)}`;
+        document.getElementById('hud-stage').innerText = `Stage: ${Math.floor(this.game.player.level / 10) + 1}-${(this.game.player.level % 10) + 1}`;
 
         document.getElementById('stat-tot-atk').innerText = `${this.game.totalStats.atk} ATK`;
         document.getElementById('stat-tot-crit-chance').innerText = `${this.game.totalStats.critChance.toFixed(1)}%`;
@@ -1199,9 +1398,15 @@
             costSpan.innerText = fmt(cost);
           }
         });
+      }
 
-        const pending = Math.floor(this.game.player.level * 1.5);
-        document.getElementById('ascend-pending-orbs').innerText = pending;
+      updateBlackOrbUI() {
+        const orb = this.game.player.blackOrb;
+        const reqMana = Math.floor(orb.level * 25);
+        document.getElementById('orb-level-txt').innerText = orb.level;
+        document.getElementById('orb-boss-bonus').innerText = `+${Math.round(orb.bossBonus * 100)}%`;
+        document.getElementById('orb-normal-bonus').innerText = `+${Math.round(orb.normalBonus * 100)}%`;
+        document.getElementById('orb-req-mana').innerText = reqMana;
       }
 
       updateRelicsList() {
@@ -1231,7 +1436,7 @@
                 <div class="text-[10px] text-purple-400 mt-0.5">Lv. ${currentLv}</div>
               </div>
             </div>
-            <button onclick="game.player.upgradeRelic('${rel.key}')" class="bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold px-3 py-2 rounded-lg transition-colors flex flex-col items-center">
+            <button onclick="game.upgradeRelic('${rel.key}')" class="bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold px-3 py-2 rounded-lg transition-colors flex flex-col items-center">
               <span>Level Up</span>
               <span class="font-mono text-purple-200 text-[9px] mt-0.5"><i class="fa-solid fa-circle-nodes mr-1"></i>${upgradeCost}</span>
             </button>
@@ -1260,205 +1465,158 @@
       }
     }
 
-    // Direct Browser P2P Co-op Matchmaking Manager via WebRTC PeerJS
     class NetworkManager {
       constructor(game) {
         this.game = game;
-        this.peer = null;
-        this.conn = null;
+        this.lobbyId = null;
+        this.userId = null;
         this.isHost = false;
-        this.activePeerConns = [];
+        
+        // Active DB Listeners refs for clean unsubscriptions
+        this.playersUnsubscribe = null;
+        this.lobbyUnsubscribe = null;
+
+        // Position Sync throttling
+        this.lastPosSend = 0;
       }
 
-      hostRoom() {
-        const generatedCode = Math.random().toString(36).substring(2, 7).toUpperCase();
-        this.peer = new Peer(generatedCode);
-
-        this.peer.on('open', (id) => {
-          this.isHost = true;
-          document.getElementById('multi-my-code').innerText = id;
-          document.getElementById('lobby-host-indicator').innerText = `Lobby Creator (Hosting)`;
-          this.game.social.addChatLog(`[System] Room created: ${id}. Give code to your friends!`);
-        });
-
-        this.peer.on('connection', (conn) => {
-          this.activePeerConns.push(conn);
-          this.game.social.addChatLog(`[System] Friend joined your world lobby.`);
-          this.setupPeerEvents(conn);
+      async initFirebase() {
+        try {
+          let userCredential;
+          // Rule 3: Always priority call signInWithCustomToken if defined, fallback to signInAnonymously
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            userCredential = await signInAnonymously(auth);
+          }
           
-          // Instantly sync existing world entities (monsters) to the new joiner
-          this.syncWorldToNewPeer(conn);
+          this.userId = userCredential.user.uid;
+          this.game.player.name = "Slayer_" + this.userId.substring(0, 5).toUpperCase();
+        } catch (e) {
+          this.userId = 'fallback-' + Math.random().toString(36).substring(2, 9);
+          this.game.player.name = "Slayer_" + this.userId.substring(0, 5).toUpperCase();
+        }
+      }
+
+      // Host a room by creating a document in lobbies collection
+      async hostRoom() {
+        if (!this.userId) return;
+        const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+        this.lobbyId = code;
+        this.isHost = true;
+
+        document.getElementById('multi-my-code').innerText = code;
+        document.getElementById('lobby-host-indicator').innerText = `Lobby Host (${code})`;
+
+        // Rule 1: Strictly use /artifacts/{appId}/public/data/lobbies/{code}
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', code);
+        await setDoc(docRef, {
+          hostId: this.userId,
+          monsters: [],
+          chats: [{ sender: "System", text: `Lobby room ${code} initialized by Creator.`, timestamp: Date.now() }],
+          guilds: [],
+          lastActive: Date.now()
+        });
+
+        this.game.social.addChatLog(`[System] Room created: ${code}. Share code to team up!`);
+        this.startLobbySnapshot();
+        this.startPlayersStateSnapshot();
+      }
+
+      // Guest joins room by linking to document in lobbies collection
+      async joinRoom() {
+        const code = document.getElementById('multi-join-id').value.trim().toUpperCase();
+        if (!code) return;
+        this.lobbyId = code;
+        this.isHost = false;
+
+        document.getElementById('lobby-host-indicator').innerText = `Guest Joined (${code})`;
+        this.game.social.addChatLog(`[System] Synchronizing with Cloud World: ${code}...`);
+
+        this.startLobbySnapshot();
+        this.startPlayersStateSnapshot();
+      }
+
+      // Realtime listener for Player positions and levels
+      startPlayersStateSnapshot() {
+        if (this.playersUnsubscribe) this.playersUnsubscribe();
+
+        // Rule 1 & 2: Strictly query collection with NO complex filters to avoid index building failures
+        const collRef = collection(db, 'artifacts', appId, 'public', 'data', 'playerStates');
+        
+        this.playersUnsubscribe = onSnapshot(collRef, (snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+            const data = change.doc.data();
+            
+            // In-Memory filtering (Rule 2 requirement: keep query simple, filter in memory)
+            if (data.id === this.userId) return; // Skip self
+            if (data.lobbyId !== this.lobbyId) return; // Skip players in other lobbies
+            
+            // Render peer
+            if (change.type === 'added' || change.type === 'modified') {
+              this.handleRemotePlayerState(data);
+            }
+            if (change.type === 'removed') {
+              this.removeRemotePlayerMesh(change.doc.id);
+            }
+          });
+        }, (err) => {
+          console.debug("Snapshot error:", err);
         });
       }
 
-      joinRoom() {
-        const targetId = document.getElementById('multi-join-id').value.trim().toUpperCase();
-        if (!targetId) return;
+      // Realtime listener for Monsters, Guild state, and Lobby Chat
+      startLobbySnapshot() {
+        if (this.lobbyUnsubscribe) this.lobbyUnsubscribe();
 
-        this.peer = new Peer();
-        this.peer.on('open', () => {
-          this.conn = this.peer.connect(targetId);
-          document.getElementById('lobby-host-indicator').innerText = `Guest (Joined Lobby: ${targetId})`;
-          this.setupPeerEvents(this.conn);
-        });
-      }
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.lobbyId);
 
-      setupPeerEvents(conn) {
-        conn.on('open', () => {
-          this.game.social.addChatLog(`[System] Connected successfully over WebRTC. Syncing co-op space...`);
-        });
+        this.lobbyUnsubscribe = onSnapshot(docRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const data = docSnap.data();
 
-        conn.on('data', (data) => {
-          switch (data.type) {
-            case 'STATE_UPDATE':
-              this.handleRemotePlayerState(data.payload);
-              break;
-            case 'CHAT':
-              this.game.social.addChatLog(data.payload);
-              break;
-            case 'SPAWN_MONSTER':
-              // Client receives authoritative host's monster spawns
-              this.game.spawnMonster(data.payload.id, data.payload.x, data.payload.z, data.payload.isBoss);
-              break;
-            case 'MONSTER_DEATH':
-              this.handleMonsterDeathNotification(data.payload.id);
-              break;
-            case 'ATTACK_HIT':
-              this.handleMonsterDamageNotification(data.payload.id, data.payload.damage, data.payload.hitType);
-              break;
-            case 'SYNC_WORLD':
-              this.handleWorldSync(data.payload.monsters);
-              break;
-            case 'MONSTER_POSITIONS':
-              this.handleMonsterPositionsSync(data.payload.monsters);
-              break;
-          }
-        });
-      }
+          // 1. Sync monsters across worlds
+          this.handleWorldSync(data.monsters);
 
-      syncWorldToNewPeer(conn) {
-        const monsterPayload = this.game.monsters3D.map(m => ({
-          id: m.id,
-          x: m.x,
-          z: m.z,
-          isBoss: m.isBoss,
-          hp: m.hp,
-          maxHp: m.maxHp
-        }));
-        conn.send({
-          type: 'SYNC_WORLD',
-          payload: { monsters: monsterPayload }
-        });
-      }
-
-      handleWorldSync(monsters) {
-        // Clear all previous local client-side monsters
-        this.game.monsters3D.forEach(m => this.game.scene.remove(m.mesh));
-        this.game.monsters3D = [];
-
-        // Spawn monsters identical to host
-        monsters.forEach(m => {
-          this.game.spawnMonster(m.id, m.x, m.z, m.isBoss);
-          const localMon = this.game.monsters3D.find(lm => lm.id === m.id);
-          if (localMon) {
-            localMon.hp = m.hp;
-            localMon.maxHp = m.maxHp;
-          }
-        });
-        this.game.ui.updateMonsterCount();
-      }
-
-      broadcastMonsterPositions() {
-        const payload = this.game.monsters3D.map(m => ({
-          id: m.id,
-          x: m.x,
-          z: m.z
-        }));
-        this.activePeerConns.forEach(conn => {
-          if (conn.open) {
-            conn.send({
-              type: 'MONSTER_POSITIONS',
-              payload: { monsters: payload }
+          // 2. Sync Chat Logs
+          if (data.chats && data.chats.length > 0) {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = "";
+            data.chats.forEach(c => {
+              const div = document.createElement('div');
+              div.innerText = `[${c.sender}]: ${c.text}`;
+              if (c.sender === "System") div.className = "text-slate-500 italic";
+              container.appendChild(div);
             });
+            container.scrollTop = container.scrollHeight;
           }
+
+          // 3. Sync Guild Alliance State
+          this.handleGuildSync(data.guilds);
+
+        }, (err) => {
+          console.debug("Lobby snapshot error:", err);
         });
       }
 
-      handleMonsterPositionsSync(monsters) {
-        monsters.forEach(m => {
-          const localMon = this.game.monsters3D.find(lm => lm.id === m.id);
-          if (localMon) {
-            localMon.x = m.x;
-            localMon.z = m.z;
-            localMon.mesh.position.set(m.x, localMon.mesh.position.y, m.z);
-          }
-        });
-      }
+      // Local player position heartbeat to Firestore
+      async broadcastState() {
+        if (!this.userId || !this.lobbyId) return;
 
-      broadcastMonsterSpawn(mon) {
-        const packet = {
-          type: 'SPAWN_MONSTER',
-          payload: {
-            id: mon.id,
-            x: mon.x,
-            z: mon.z,
-            isBoss: mon.isBoss
-          }
-        };
-        this.activePeerConns.forEach(conn => {
-          if (conn.open) conn.send(packet);
-        });
-      }
+        const now = Date.now();
+        if (now - this.lastPosSend < 150) return; // Throttled pos sync to prevent DB overhead
+        this.lastPosSend = now;
 
-      broadcastAttackHit(monsterId, damage, hitType) {
-        const packet = {
-          type: 'ATTACK_HIT',
-          payload: { id: monsterId, damage, hitType }
-        };
-        if (this.isHost) {
-          this.activePeerConns.forEach(conn => {
-            if (conn.open) conn.send(packet);
-          });
-        } else if (this.conn && this.conn.open) {
-          this.conn.send(packet);
-        }
-      }
-
-      handleMonsterDamageNotification(id, damage, hitType) {
-        const target = this.game.monsters3D.find(m => m.id === id);
-        if (target) {
-          target.hp -= damage;
-          this.game.spawnDamageText(target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), damage, hitType);
-          if (target.hp <= 0 && !this.isHost) {
-            // Clients clean up target locally
-            this.game.scene.remove(target.mesh);
-            this.game.monsters3D = this.game.monsters3D.filter(m => m.id !== id);
-            this.game.ui.updateMonsterCount();
-          }
-        }
-      }
-
-      broadcastMonsterDeath(id) {
-        const packet = {
-          type: 'MONSTER_DEATH',
-          payload: { id }
-        };
-        if (this.isHost) {
-          this.activePeerConns.forEach(conn => {
-            if (conn.open) conn.send(packet);
-          });
-        } else if (this.conn && this.conn.open) {
-          this.conn.send(packet);
-        }
-      }
-
-      handleMonsterDeathNotification(id) {
-        const target = this.game.monsters3D.find(m => m.id === id);
-        if (target) {
-          this.game.scene.remove(target.mesh);
-          this.game.monsters3D = this.game.monsters3D.filter(m => m.id !== id);
-          this.game.ui.updateMonsterCount();
-        }
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'playerStates', this.userId);
+        await setDoc(docRef, {
+          id: this.userId,
+          name: this.game.player.name,
+          x: this.game.player.x,
+          z: this.game.player.z,
+          level: this.game.player.level,
+          lobbyId: this.lobbyId,
+          lastActive: now
+        }, { merge: true });
       }
 
       handleRemotePlayerState(remote) {
@@ -1469,33 +1627,146 @@
           const mesh = new THREE.Mesh(peerGeo, peerMat);
           this.game.scene.add(mesh);
           peers.set(remote.id, { mesh, label: remote.name });
-          this.game.social.addChatLog(`[System] Player ${remote.name} joined the battleground!`);
+          this.game.social.addChatLog(`[System] Player ${remote.name} spawned in the world.`);
         }
 
         const peerRef = peers.get(remote.id);
         peerRef.mesh.position.set(remote.x, 0.9, remote.z);
       }
 
-      broadcastState() {
-        if (!this.peer) return;
+      removeRemotePlayerMesh(id) {
+        const peers = this.game.peers3D;
+        if (peers.has(id)) {
+          const p = peers.get(id);
+          this.game.scene.remove(p.mesh);
+          peers.delete(id);
+        }
+      }
 
-        const packet = {
-          type: 'STATE_UPDATE',
-          payload: {
-            id: this.peer.id,
-            name: this.game.player.name,
-            x: this.game.player.x,
-            z: this.game.player.z,
-            level: this.game.player.level
+      // Sync active monsters cleanly
+      handleWorldSync(serverMonsters) {
+        // Find existing local monsters to update or remove
+        this.game.monsters3D.forEach((lm) => {
+          const matchingServer = serverMonsters.find(sm => sm.id === lm.id);
+          if (!matchingServer) {
+            this.game.scene.remove(lm.mesh);
+          } else {
+            lm.hp = matchingServer.hp;
+            lm.x = matchingServer.x;
+            lm.z = matchingServer.z;
+            lm.mesh.position.set(matchingServer.x, lm.mesh.position.y, matchingServer.z);
           }
-        };
+        });
 
-        if (this.isHost) {
-          this.activePeerConns.forEach((conn) => {
-            if (conn.open) conn.send(packet);
+        // Filter and clear locally removed ones
+        this.game.monsters3D = this.game.monsters3D.filter(lm => serverMonsters.some(sm => sm.id === lm.id));
+
+        // Add brand new ones
+        serverMonsters.forEach((sm) => {
+          const alreadyExists = this.game.monsters3D.some(lm => lm.id === sm.id);
+          if (!alreadyExists) {
+            this.game.spawnMonster(sm.id, sm.x, sm.z, sm.isBoss);
+          }
+        });
+
+        this.game.ui.updateMonsterCount();
+      }
+
+      // Sync Active Guild Alliances dynamically
+      handleGuildSync(serverGuilds) {
+        const container = document.getElementById('guild-status');
+        if (!serverGuilds || serverGuilds.length === 0) {
+          container.innerHTML = `
+            <span>You are currently Guildless. Join your friend's lobby, then click "Create Guild" or "Join Ally" to team up!</span>
+          `;
+          return;
+        }
+
+        container.innerHTML = "";
+        serverGuilds.forEach((g) => {
+          const row = document.createElement('div');
+          row.className = "flex items-center justify-between border border-slate-800 p-2 rounded bg-slate-950/60";
+          row.innerHTML = `
+            <div>
+              <div class="font-bold text-amber-400 font-mono">${g.name}</div>
+              <div class="text-[9px] text-slate-400">Master: ${g.master}</div>
+            </div>
+            ${this.game.player.guild === g.name ? `
+              <span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded font-black">MEMBER</span>
+            ` : `
+              <button onclick="game.social.joinGuild('${g.name}')" class="bg-teal-500 hover:bg-teal-600 text-slate-950 px-2.5 py-1 rounded text-[10px] font-bold">Join</button>
+            `}
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      // Host tells others where monsters moved
+      async broadcastMonsterPositions() {
+        if (!this.isHost || !this.lobbyId) return;
+
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.lobbyId);
+        const monPayload = this.game.monsters3D.map(m => ({
+          id: m.id,
+          x: m.x,
+          z: m.z,
+          hp: m.hp,
+          maxHp: m.maxHp,
+          isBoss: m.isBoss
+        }));
+
+        await updateDoc(docRef, { monsters: monPayload, lastActive: Date.now() });
+      }
+
+      // Host adds monster to list
+      async broadcastMonsterSpawn(mon) {
+        if (!this.isHost || !this.lobbyId) return;
+
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.lobbyId);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const currentMons = snap.data().monsters || [];
+          currentMons.push({
+            id: mon.id,
+            x: mon.x,
+            z: mon.z,
+            hp: mon.hp,
+            maxHp: mon.maxHp,
+            isBoss: mon.isBoss
           });
-        } else if (this.conn && this.conn.open) {
-          this.conn.send(packet);
+          await updateDoc(docRef, { monsters: currentMons });
+        }
+      }
+
+      // Player hits monster, update HP directly on the document
+      async broadcastAttackHit(monsterId, damage, hitType) {
+        if (!this.lobbyId) return;
+
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.lobbyId);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const currentMons = snap.data().monsters || [];
+          const targetIndex = currentMons.findIndex(m => m.id === monsterId);
+          if (targetIndex !== -1) {
+            currentMons[targetIndex].hp -= damage;
+            if (currentMons[targetIndex].hp <= 0) {
+              currentMons.splice(targetIndex, 1);
+            }
+            await updateDoc(docRef, { monsters: currentMons });
+          }
+        }
+      }
+
+      // Player kills monster
+      async broadcastMonsterDeath(id) {
+        if (!this.lobbyId) return;
+
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.lobbyId);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const currentMons = snap.data().monsters || [];
+          const updated = currentMons.filter(m => m.id !== id);
+          await updateDoc(docRef, { monsters: updated });
         }
       }
     }
@@ -1503,26 +1774,67 @@
     class SocialManager {
       constructor(game) {
         this.game = game;
+        this.chatMinimized = false;
       }
 
-      sendChatMessage(event) {
+      async createGuild() {
+        if (!this.game.net.lobbyId) {
+          this.game.showModal("Connection Required", "Please connect to a CO-OP room before creating a guild alliance.");
+          return;
+        }
+
+        const gName = prompt("Enter Guild Name (Min 3 characters):");
+        if (gName && gName.trim().length >= 3) {
+          this.game.player.guild = gName;
+          
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.game.net.lobbyId);
+          const snap = await getDoc(docRef);
+          if (snap.exists()) {
+            const currentGuilds = snap.data().guilds || [];
+            currentGuilds.push({
+              name: gName,
+              master: this.game.player.name
+            });
+            await updateDoc(docRef, { guilds: currentGuilds });
+          }
+
+          this.addChatLog(`[System] Created alliance: [${gName}]! Click Gear upgrades for extra +10% Damage bonus.`);
+        }
+      }
+
+      async joinGuild(guildName) {
+        this.game.player.guild = guildName;
+        this.addChatLog(`[System] Successfully joined the Alliance: [${guildName}]!`);
+        this.game.ui.playSound('levelUp');
+        this.game.ui.changeTab('multiplayer');
+      }
+
+      async sendChatMessage(event) {
         event.preventDefault();
         const input = document.getElementById('chat-input');
         const text = input.value.trim();
-        if (!text) return;
-
-        const formatted = `[${this.game.player.name}]: ${text}`;
-        this.addChatLog(formatted);
-        input.value = '';
-
-        if (this.game.net.peer) {
-          const packet = { type: 'CHAT', payload: formatted };
-          if (this.game.net.isHost) {
-            this.game.net.activePeerConns.forEach(c => { if(c.open) c.send(packet); });
-          } else if (this.game.net.conn && this.game.net.conn.open) {
-            this.game.net.conn.send(packet);
-          }
+        if (!text || !this.game.net.lobbyId) {
+          this.addChatLog(`[System] Connect to a CO-OP room to chat online!`);
+          input.value = '';
+          return;
         }
+
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', this.game.net.lobbyId);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const currentChats = snap.data().chats || [];
+          currentChats.push({
+            sender: this.game.player.name,
+            text: text,
+            timestamp: Date.now()
+          });
+
+          // Enforce message limit to prevent infinite document bloat
+          if (currentChats.length > 30) currentChats.shift();
+
+          await updateDoc(docRef, { chats: currentChats });
+        }
+        input.value = '';
       }
 
       addChatLog(text) {
@@ -1533,29 +1845,28 @@
         chat.scrollTop = chat.scrollHeight;
       }
 
-      createGuild() {
-        const guildName = prompt("Enter Guild Name (Min 3 characters):");
-        if (guildName && guildName.trim().length >= 3) {
-          this.game.player.guild = guildName;
-          document.getElementById('guild-status').innerHTML = `
-            <div class="flex justify-between items-center text-amber-400 font-bold">
-              <span>Guild: ${guildName}</span>
-              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded">Master</span>
-            </div>
-            <div class="mt-1 text-[10px]">Stat Multiplier Bonus: <span class="text-green-400">+10% Attack Damage</span></div>
-          `;
-          this.addChatLog(`[System] You created a new alliance under the flag of [${guildName}]!`);
+      toggleChat() {
+        this.chatMinimized = !this.chatMinimized;
+        const chatBody = document.getElementById('chat-body');
+        const chatIcon = document.getElementById('chat-toggle-icon');
+
+        if (this.chatMinimized) {
+          chatBody.classList.add('hidden');
+          chatIcon.innerText = '[+]';
+        } else {
+          chatBody.classList.remove('hidden');
+          chatIcon.innerText = '[-]';
         }
       }
     }
 
-    // Prototyped methods
+    // Ensure all upgraded functions correctly map to the global 'game' object scope
     GameEngine.prototype.upgradeStat = function(statKey) {
       const currentVal = this.player.stats[statKey];
       const cost = Math.floor(10 + Math.pow(currentVal, 1.6) * 15);
 
       if (this.player.gold < cost) {
-        alert("Not enough Gold! Defeat monsters to collect more.");
+        this.showModal("Insufficient Gold", "Defeat monsters to earn more gold for upgrades!");
         return;
       }
 
@@ -1563,6 +1874,7 @@
       this.player.stats[statKey] += 1;
       
       this.sound.play('hit');
+      this.ui.initStatList();
       this.ui.updateHUD();
     };
 
@@ -1571,7 +1883,7 @@
       const cost = (currentVal + 1) * 5;
 
       if (this.player.orbs < cost) {
-        alert("Not enough Black Orbs! Ascend to claim yours.");
+        this.showModal("Insufficient Black Mana", "Slay giant bosses or level up your Black Orb to gain Black Mana.");
         return;
       }
 
@@ -1583,22 +1895,122 @@
       this.ui.updateHUD();
     };
 
-    GameEngine.prototype.ascend = function() {
-      if (this.player.level < 50) {
-        alert("Ascension requires minimum Level 50 to complete!");
+    GameEngine.prototype.upgradeBlackOrb = function() {
+      const currentLevel = this.player.blackOrb.level;
+      const reqMana = Math.floor(currentLevel * 25);
+
+      if (this.player.orbs < reqMana) {
+        this.showModal("Insufficient Mana", `You need ${reqMana} Black Mana to level up the Black Orb.`);
         return;
       }
 
-      const pending = Math.floor(this.player.level * 1.5);
-      this.player.orbs += pending;
-      this.player.level = 1;
-      this.player.exp = 0;
-      this.player.gold = 500;
+      if (this.player.blackOrb.forgingActive) {
+        this.showModal("Busy Forge", "The Black Orb is currently forging! Please wait for completion.");
+        return;
+      }
 
+      this.player.orbs -= reqMana;
+      this.player.blackOrb.forgingActive = true;
+      this.player.blackOrb.forgingTimeLeft = currentLevel * 5; 
+      this.player.blackOrb.forgingProgress = 0;
+
+      document.getElementById('orb-forging-bar-container').classList.remove('hidden');
+      document.getElementById('btn-forge-orb').setAttribute('disabled', 'true');
+      this.ui.updateHUD();
+    };
+
+    GameEngine.prototype.enhanceSelected = function() {
+      const type = this.ui.selectedGearType;
+      const index = this.ui.selectedGearIndex;
+      if (index === null || type === null) return;
+      const item = this.player.inventory[type][index];
+      if (!item) return;
+      
+      const currentLevel = item.level || 1;
+      const cost = Math.floor(100 + Math.pow(currentLevel, 1.8) * 50);
+      
+      if (this.player.gold < cost) {
+        this.showModal("Insufficient Gold", `You need ${cost.toLocaleString()} Gold to enhance this item.`);
+        return;
+      }
+      
+      this.player.gold -= cost;
+      item.level = currentLevel + 1;
+      
       this.sound.play('levelUp');
       this.ui.updateHUD();
-      this.ui.updateRelicsList();
-      this.social.addChatLog(`[System] Underwent Dark Ascension! Acquired ${pending} Black Orbs.`);
+      this.ui.updateGearGrid();
+      this.ui.showGearInfo(item);
+      this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0,1.5,0)), "ENHANCEMENT SUCCESS!", "levelUp");
+    };
+
+    // COMBINE / FUSION MATRIX: Craft the Supreme Sword Orr
+    GameEngine.prototype.batchMerge = function() {
+      const activeTab = this.ui.currentGearTab;
+      if (activeTab === 'spirits') {
+        this.showModal("Restriction", "Spirits cannot be merged!");
+        return;
+      }
+
+      const invList = this.player.inventory[activeTab];
+      const bannerSource = SUMMON_ITEMS[activeTab === 'weapons' ? 'weapon' : 'accessory'];
+
+      let mergedCount = 0;
+      let hasChange = true;
+
+      while (hasChange) {
+        hasChange = false;
+        const itemGroups = {};
+        invList.forEach((item, index) => {
+          if (!itemGroups[item.name]) itemGroups[item.name] = [];
+          itemGroups[item.name].push({ item, index });
+        });
+
+        for (const [itemName, matches] of Object.entries(itemGroups)) {
+          if (matches.length >= 5) {
+            const currentItemMeta = matches[0].item;
+            const currentIndex = bannerSource.findIndex(w => w.name === currentItemMeta.name);
+            
+            if (currentIndex !== -1 && currentIndex < bannerSource.length - 1) {
+              const nextTierItem = JSON.parse(JSON.stringify(bannerSource[currentIndex + 1]));
+              
+              const sortedIndexes = matches.slice(0, 5).map(m => m.index).sort((a, b) => b - a);
+              sortedIndexes.forEach(idx => invList.splice(idx, 1));
+
+              invList.push(nextTierItem);
+              mergedCount++;
+              hasChange = true;
+              break; 
+            } else if (currentIndex === bannerSource.length - 1 && activeTab === 'weapons') {
+              const orrItem = {
+                name: "SUPREME IMMORTAL SWORD: ORR",
+                rarity: "Mythic",
+                multiplier: 1200.0,
+                color: "text-red-600 font-extrabold tracking-widest glow-mythic",
+                desc: "The Ultimate Supreme Sword from Slayer Legends. +1200x Multiplicative Attack Bonus!"
+              };
+              
+              const sortedIndexes = matches.slice(0, 5).map(m => m.index).sort((a, b) => b - a);
+              sortedIndexes.forEach(idx => invList.splice(idx, 1));
+
+              invList.push(orrItem);
+              mergedCount++;
+              hasChange = true;
+              this.sound.play('levelUp');
+              this.showModal("Supreme Sword Orr!", "CONGRATULATIONS! You successfully fused 5 Mythic Grade 1 (M1) swords to forge the supreme divine weapon: ORR!");
+              break;
+            }
+          }
+        }
+      }
+
+      if (mergedCount > 0) {
+        this.sound.play('hit');
+        this.ui.updateGearGrid();
+        this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0,1.5,0)), `${mergedCount} Merges Complete!`, "levelUp");
+      } else {
+        this.showModal("Combine Duplicate Sets", "You need at least 5 copies of the same gear to merge them into the next level.");
+      }
     };
 
     GameEngine.prototype.castSkill = function(skillIndex) {
@@ -1607,45 +2019,41 @@
       const cooldowns = [10, 15, 6, 20];
       this.player.skillCooldowns[skillIndex] = cooldowns[skillIndex];
 
-      // Skill 1: Blade Storm
       if (skillIndex === 0) {
         this.sound.play('crit');
-        this.spawnDamageText(this.playerMesh.position.clone(), "BLADE STORM!", "crit");
+        this.spawnDamageText(this.playerMesh.position.clone(), "FLAME SLASH (FS)!", "crit");
         this.monsters3D.forEach((mon) => {
           const dist = Math.sqrt((this.player.x - mon.x)**2 + (this.player.z - mon.z)**2);
           if (dist < 10) {
             const dmg = this.totalStats.atk * 3;
             mon.hp -= dmg;
-            this.spawnDamageText(mon.mesh.position.clone(), `${dmg} Storm`, 'crit');
+            this.spawnDamageText(mon.mesh.position.clone(), `${dmg} Flame Slash`, 'crit');
             this.net.broadcastAttackHit(mon.id, dmg, 'crit');
             if (mon.hp <= 0) this.handleMonsterDeath(mon);
           }
         });
       }
 
-      // Skill 2: Hellfire Strike
       if (skillIndex === 1) {
         this.sound.play('deathstrike');
-        this.spawnDamageText(this.playerMesh.position.clone(), "HELLFIRE STRIKE!", "ds");
+        this.spawnDamageText(this.playerMesh.position.clone(), "HELLFIRE STRIKE (HFS)!", "ds");
         if (this.player.targetEnemy) {
           const dmg = this.totalStats.atk * 8;
           this.player.targetEnemy.hp -= dmg;
-          this.spawnDamageText(this.player.targetEnemy.mesh.position.clone(), `${dmg} Hellfire!`, 'ds');
+          this.spawnDamageText(this.player.targetEnemy.mesh.position.clone(), `${dmg} Hellfire Strike!`, 'ds');
           this.net.broadcastAttackHit(this.player.targetEnemy.id, dmg, 'ds');
           if (this.player.targetEnemy.hp <= 0) this.handleMonsterDeath(this.player.targetEnemy);
         }
       }
 
-      // Skill 3: Lightning Dash
       if (skillIndex === 2) {
         this.sound.play('hit');
-        this.spawnDamageText(this.playerMesh.position.clone(), "LIGHTNING SPEED", "normal");
+        this.spawnDamageText(this.playerMesh.position.clone(), "SPEED SWORD BOOST", "normal");
         const rad = Math.random() * Math.PI * 2;
         this.player.x += Math.sin(rad) * 6;
         this.player.z += Math.cos(rad) * 6;
       }
 
-      // Skill 4: Earth Heal
       if (skillIndex === 3) {
         this.sound.play('levelUp');
         const healAmt = Math.floor(this.totalStats.maxHp * 0.5);
@@ -1665,7 +2073,7 @@
         this.player.equipped.weapon = index;
         const equippedW = this.player.inventory.weapons[index];
         const cols = { Common: 0xeab308, Uncommon: 0x22c55e, Rare: 0x0ea5e9, Epic: 0xa855f7, Legendary: 0xf59e0b, Mythic: 0xef4444 };
-        this.playerMesh.material.color.setHex(cols[equippedW.rarity]);
+        this.playerMesh.material.color.setHex(cols[equippedW.rarity] || 0xef4444);
       } else if (type === 'accessories') {
         this.player.equipped.accessory = index;
       } else if (type === 'spirits') {
@@ -1683,12 +2091,13 @@
       this.player.autoBattle = !this.player.autoBattle;
       const btn = document.getElementById('btn-auto-battle');
       if (this.player.autoBattle) {
-        btn.className = "w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-red-500 animate-pulse";
+        btn.className = "w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[8px] font-bold text-red-500 animate-pulse";
       } else {
-        btn.className = "w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-slate-400";
+        btn.className = "w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex flex-col items-center justify-center transition-all text-[8px] font-bold text-slate-400";
       }
     };
 
+    // Instantiate game engine global scope
     window.onload = () => {
       window.game = new GameEngine();
     };
