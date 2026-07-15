@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slayer Legends 3D MMO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(234, 179, 8, 0.4);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(234, 179, 8, 0.6);
+    }
+    @keyframes mythic-glow {
+      0%, 100% { box-shadow: 0 0 10px #ef4444; }
+      50% { box-shadow: 0 0 20px #f43f5e, 0 0 30px #e11d48; }
+    }
+    .glow-mythic {
+      animation: mythic-glow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 overflow-hidden w-screen h-screen">
+
+  <div class="relative w-full h-full">
+    <!-- ThreeJS WebGL Canvas Container -->
+    <canvas id="game-canvas" class="absolute inset-0 w-full h-full block z-0"></canvas>
+
+    <!-- Overlay Screen Projector for HUD and Floating Damage Values -->
+    <div id="ui-projector" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- MAIN HUD TOP BAR -->
+    <div class="absolute top-0 left-0 w-full p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pointer-events-none z-20">
+      <!-- Player Profile, Level, and Currencies -->
+      <div class="flex items-center gap-4 bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/50">
+        <div class="relative">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-red-600 flex items-center justify-center text-xl font-bold border-2 border-amber-400">
+            SL
+          </div>
+          <span class="absolute -bottom-1 -right-1 bg-yellow-500 text-slate-950 text-xs font-black px-1.5 py-0.5 rounded-full" id="hud-level">1</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-400 cinzel tracking-wide text-sm" id="hud-name">PlayerSlayer</span>
+            <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded" id="hud-title">Novice Slayer</span>
+          </div>
+          <!-- EXP bar -->
+          <div class="w-48 h-2 bg-slate-950 rounded-full mt-1.5 overflow-hidden border border-slate-800">
+            <div id="hud-exp-bar" class="bg-gradient-to-r from-teal-400 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5 flex justify-between">
+            <span id="hud-exp-txt">EXP: 0/100</span>
+            <span id="hud-stage">Stage: World Boss Arena</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 pointer-events-auto animate-fadeIn">
+        <!-- Gold indicator -->
+        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-coins text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Gold</div>
+            <div class="font-bold text-amber-400 text-sm" id="hud-gold">0</div>
+          </div>
+        </div>
+        <!-- Diamonds indicator -->
+        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
+            <i class="fa-solid fa-gem text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Diamonds</div>
+            <div class="font-bold text-sky-400 text-sm" id="hud-diamonds">1,000</div>
+          </div>
+        </div>
+        <!-- Black Orbs indicator -->
+        <div class="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 shadow-lg">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 animate-pulse">
+            <i class="fa-solid fa-circle-nodes text-lg"></i>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Black Orbs</div>
+            <div class="font-bold text-purple-400 text-sm" id="hud-orbs">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE NAVIGATION MENU -->
+    <div class="absolute left-4 top-24 bottom-24 w-16 md:w-20 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col items-center py-4 justify-between pointer-events-auto z-20 shadow-xl shadow-black/80">
+      <div class="flex flex-col gap-5 w-full items-center">
+        <!-- Logo Icon -->
+        <div class="text-amber-500 animate-bounce cursor-pointer" onclick="game.ui.playSound('levelUp')">
+          <i class="fa-solid fa-crown text-xl"></i>
+        </div>
+        
+        <!-- Menu Buttons with Tooltips -->
+        <button onclick="game.ui.changeTab('slayer')" class="tab-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center transition-all relative group" data-tab="slayer">
+          <i class="fa-solid fa-user-ninja text-lg"></i>
+          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Slayer (Upgrades)</span>
+        </button>
+
+        <button onclick="game.ui.changeTab('gear')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="gear">
+          <i class="fa-solid fa-sword text-lg"></i>
+          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Gear & Equipment</span>
+        </button>
+
+        <button onclick="game.ui.changeTab('summon')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="summon">
+          <i class="fa-solid fa-box-open text-lg"></i>
+          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Summon (Gacha)</span>
+        </button>
+
+        <button onclick="game.ui.changeTab('growth')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="growth">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Growth & Relics</span>
+        </button>
+
+        <button onclick="game.ui.changeTab('multiplayer')" class="tab-btn w-12 h-12 rounded-xl text-slate-400 hover:bg-slate-800 flex items-center justify-center transition-all relative group" data-tab="multiplayer">
+          <i class="fa-solid fa-globe text-lg"></i>
+          <span class="absolute left-full ml-3 bg-slate-900 border border-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50 font-bold">Co-Op Boss World Lobbies</span>
+        </button>
+      </div>
+
+      <!-- Quick Toggle: Auto Battle -->
+      <button id="btn-auto-battle" onclick="game.player.toggleAuto()" class="w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-red-500 animate-pulse">
+        <i class="fa-solid fa-robot text-sm"></i>
+        <span>AUTO</span>
+      </button>
+    </div>
+
+    <!-- RIGHT DASHBOARD CONTROL PANEL -->
+    <div id="side-panel" class="absolute right-4 top-24 bottom-24 w-80 md:w-96 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-2xl shadow-black/80">
+      <!-- Tab Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+        <h2 id="panel-title" class="cinzel text-lg text-amber-400 tracking-wider">Slayer Upgrades</h2>
+        <span class="text-xs text-slate-400" id="panel-subtitle">Ascend your powers</span>
+      </div>
+
+      <!-- Panel Body Container with tab content switches -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4" id="tab-content-container">
+        <!-- 1. SLAYER TAB -->
+        <div id="tab-slayer" class="space-y-3">
+          <!-- Quick Stat Header -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 text-xs">
+            <div>Atk Multiplier: <span class="text-amber-400 font-bold" id="stat-tot-atk">1.0x</span></div>
+            <div>Crit Chance: <span class="text-sky-400 font-bold" id="stat-tot-crit-chance">5.0%</span></div>
+            <div>Crit Dmg: <span class="text-purple-400 font-bold" id="stat-tot-crit-dmg">150%</span></div>
+            <div>Death Strike: <span class="text-red-500 font-bold" id="stat-tot-ds-chance">0%</span></div>
+          </div>
+
+          <!-- Upgradable items dynamically injected here -->
+          <div id="stat-upgrade-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 2. GEAR TAB -->
+        <div id="tab-gear" class="hidden space-y-4">
+          <!-- Weapon & Accessory quick tabs -->
+          <div class="grid grid-cols-3 gap-2 border-b border-slate-800 pb-2">
+            <button onclick="game.ui.changeGearTab('weapons')" id="gear-tab-weapons" class="text-xs font-bold py-1.5 border-b-2 border-amber-500 text-amber-400">Weapons</button>
+            <button onclick="game.ui.changeGearTab('accessories')" id="gear-tab-accessories" class="text-xs font-bold py-1.5 text-slate-400">Accessories</button>
+            <button onclick="game.ui.changeGearTab('spirits')" id="gear-tab-spirits" class="text-xs font-bold py-1.5 text-slate-400">Spirits</button>
+          </div>
+          <!-- Gear Items Grid -->
+          <div id="gear-grid" class="grid grid-cols-4 gap-2"></div>
+          <!-- Selected item info box -->
+          <div id="gear-info-box" class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs space-y-2 hidden">
+            <div class="flex justify-between items-center">
+              <span id="gear-info-name" class="font-bold text-amber-400">Excaliber</span>
+              <span id="gear-info-rarity" class="px-2 py-0.5 rounded text-[10px] font-black uppercase text-slate-950 bg-amber-400">Legendary</span>
+            </div>
+            <p id="gear-info-desc" class="text-slate-400">Enhances Attack damage by 450%.</p>
+            <div class="flex gap-2">
+              <button onclick="game.player.equipSelected()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-xs transition-colors">Equip / Activate</button>
+              <button onclick="game.player.enhanceSelected()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition-colors">Enhance</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. SUMMON TAB -->
+        <div id="tab-summon" class="hidden space-y-4">
+          <!-- Visual Gacha Banners -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col justify-between h-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-yellow-950/40 via-slate-950 to-slate-950">
+            <div>
+              <span class="text-[9px] font-bold tracking-wider text-amber-400 uppercase bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">BANNER</span>
+              <h3 class="cinzel text-base text-amber-100 font-bold mt-1">Weapon Summoning</h3>
+              <p class="text-[10px] text-slate-400">Summon high-tier swords (Mythic up to 0.05% chance!)</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="game.summon.pull('weapon', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-amber-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+                <span>Summon x1</span>
+                <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>100</span>
+              </button>
+              <button onclick="game.summon.pull('weapon', 10)" class="flex-1 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-amber-500/20">
+                <span>Summon x10</span>
+                <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>900</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col justify-between h-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/40 via-slate-950 to-slate-950">
+            <div>
+              <span class="text-[9px] font-bold tracking-wider text-cyan-400 uppercase bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">BANNER</span>
+              <h3 class="cinzel text-base text-cyan-100 font-bold mt-1">Accessory Summoning</h3>
+              <p class="text-[10px] text-slate-400">Summon mystical rings that boost multipliers.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="game.summon.pull('accessory', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-cyan-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+                <span>Summon x1</span>
+                <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>100</span>
+              </button>
+              <button onclick="game.summon.pull('accessory', 10)" class="flex-1 bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-600 hover:to-teal-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-cyan-500/20">
+                <span>Summon x10</span>
+                <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>900</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col justify-between h-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-950/40 via-slate-950 to-slate-950">
+            <div>
+              <span class="text-[9px] font-bold tracking-wider text-purple-400 uppercase bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">SPIRIT</span>
+              <h3 class="cinzel text-base text-purple-100 font-bold mt-1">Spirit summoning</h3>
+              <p class="text-[10px] text-slate-400">Summon familiars that fight by your side.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="game.summon.pull('spirit', 1)" class="flex-1 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-700 hover:border-purple-500 py-2.5 rounded-lg text-xs font-bold flex flex-col items-center">
+                <span>Summon x1</span>
+                <span class="text-sky-400 font-black text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>150</span>
+              </button>
+              <button onclick="game.summon.pull('spirit', 5)" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-600 hover:to-fuchsia-700 text-slate-950 py-2.5 rounded-lg text-xs font-black flex flex-col items-center shadow-lg shadow-purple-500/20">
+                <span>Summon x5</span>
+                <span class="text-slate-900 text-[10px] mt-0.5"><i class="fa-solid fa-gem mr-1"></i>700</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. GROWTH TAB -->
+        <div id="tab-growth" class="hidden space-y-4">
+          <!-- Black Orb Progression panel -->
+          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
+            <h3 class="font-bold text-sm text-purple-400 flex items-center gap-2">
+              <i class="fa-solid fa-circle-nodes"></i>
+              Black Orb Ascension (Growth)
+            </h3>
+            <p class="text-[11px] text-slate-400">
+              Absorb the energy of the underworld. Ascension converts your Gold into massive permanent structural bonuses and Black Orbs, but resets your raw level to 1.
+            </p>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-900/60 p-2.5 rounded">
+              <div>Orbs Pending: <span class="text-purple-400 font-bold" id="ascend-pending-orbs">0</span></div>
+              <div>Min. Level: <span class="text-slate-300">50</span></div>
+            </div>
+            <button onclick="game.player.ascend()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-xs transition-colors">
+              Ascend to Next Realm
+            </button>
+          </div>
+
+          <!-- Relics list -->
+          <h4 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Uncovered Ancient Relics</h4>
+          <div id="relics-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 5. MULTIPLAYER TAB -->
+        <div id="tab-multiplayer" class="hidden space-y-4">
+          <!-- Connection Setup -->
+          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
+            <h3 class="font-bold text-sm text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-network-wired"></i>
+              Direct World Synchronizer
+            </h3>
+            <p class="text-[11px] text-slate-400">
+              Host a lobby to synchronize monster spawns, world bosses, and player damage outputs over P2P WebRTC. Your friends can connect to beat up the same monsters!
+            </p>
+            
+            <div class="space-y-2">
+              <div class="flex gap-2">
+                <input id="multi-join-id" type="text" placeholder="Enter Friend's Host Code" class="flex-1 bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500 font-mono">
+                <button onclick="game.net.joinRoom()" class="bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold px-4 rounded text-xs transition-colors">Join</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <button onclick="game.net.hostRoom()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded text-xs transition-colors">Host Room</button>
+                <div class="text-right">
+                  <div class="text-[10px] text-slate-400">Your Connection Code:</div>
+                  <div class="font-mono text-amber-400 font-bold text-xs" id="multi-my-code">Not Hosting</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Co-op Monster Board Info -->
+          <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2">
+            <span class="font-bold text-xs text-slate-300 block">World State</span>
+            <div class="text-[11px] text-slate-400 flex justify-between">
+              <span>Lobby Host:</span>
+              <span id="lobby-host-indicator" class="text-amber-400 font-mono">Offline Solo Play</span>
+            </div>
+            <div class="text-[11px] text-slate-400 flex justify-between">
+              <span>Active Bosses Spawned:</span>
+              <span id="lobby-monsters-count" class="text-red-400">0</span>
+            </div>
+          </div>
+
+          <!-- Social/Guild and Friends list -->
+          <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-300">Active Guild</span>
+              <button onclick="game.social.createGuild()" class="text-amber-400 hover:underline text-[10px]"><i class="fa-solid fa-plus mr-1"></i>Create</button>
+            </div>
+            <div id="guild-status" class="bg-slate-900/60 p-2.5 rounded text-[11px] text-slate-400">
+              You are currently Guildless.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION SKILLS OVERLAY BAR -->
+    <div class="absolute bottom-4 right-4 flex items-end gap-3 pointer-events-none z-20">
+      <div class="flex gap-2 bg-slate-900/80 backdrop-blur-md p-2 rounded-xl border border-slate-800 pointer-events-auto shadow-lg shadow-black/85">
+        <!-- Skill 1: Blade Storm -->
+        <button onclick="game.player.castSkill(0)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-yellow-500 transition-colors">
+          <i class="fa-solid fa-arrows-spin text-amber-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S1</span>
+          <div id="skill-cooldown-0" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-amber-500 opacity-0 transition-opacity">10s</div>
+        </button>
+        <!-- Skill 2: Hellfire Strike -->
+        <button onclick="game.player.castSkill(1)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-red-500 transition-colors">
+          <i class="fa-solid fa-fire text-red-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S2</span>
+          <div id="skill-cooldown-1" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-red-500 opacity-0 transition-opacity">15s</div>
+        </button>
+        <!-- Skill 3: Lightning Dash -->
+        <button onclick="game.player.castSkill(2)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-cyan-500 transition-colors">
+          <i class="fa-solid fa-bolt text-cyan-400 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S3</span>
+          <div id="skill-cooldown-2" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-cyan-400 opacity-0 transition-opacity">6s</div>
+        </button>
+        <!-- Skill 4: Earth Heal -->
+        <button onclick="game.player.castSkill(3)" class="skill-btn relative w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 flex flex-col items-center justify-center overflow-hidden hover:border-green-500 transition-colors">
+          <i class="fa-solid fa-heart-pulse text-green-500 text-base"></i>
+          <span class="text-[8px] text-slate-400 mt-0.5 font-bold">S4</span>
+          <div id="skill-cooldown-3" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-bold text-green-500 opacity-0 transition-opacity">20s</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- CO-OP WORLD CHAT -->
+    <div class="absolute bottom-4 left-4 w-72 md:w-80 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-xl flex flex-col overflow-hidden pointer-events-auto z-20 shadow-lg shadow-black/85">
+      <div class="px-3 py-1.5 border-b border-slate-800 bg-slate-950/40 flex justify-between items-center">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-comments mr-1.5"></i>Lobby Chat</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      </div>
+      <div id="chat-messages" class="h-28 overflow-y-auto p-2 space-y-1 text-xs font-medium">
+        <div class="text-slate-500 italic">[System] Welcome to Slayer Legends 3D! Open the Multiplayer tab to sync monsters, bosses, and items with friends.</div>
+      </div>
+      <form id="chat-form" onsubmit="game.social.sendChatMessage(event)" class="flex border-t border-slate-800">
+        <input id="chat-input" type="text" placeholder="Press Enter to send chat..." class="flex-1 bg-slate-950 text-xs text-slate-200 px-3 py-2 outline-none focus:bg-slate-900">
+        <button type="submit" class="bg-amber-500 text-slate-950 font-bold px-3 py-2 hover:bg-amber-600 transition-colors text-xs">Send</button>
+      </form>
+    </div>
+
+    <!-- GACHA CARDS REVEAL MODAL -->
+    <div id="gacha-reveal-modal" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center pointer-events-auto z-50 p-6 backdrop-blur-lg">
+      <h2 class="cinzel text-2xl text-amber-400 font-bold tracking-widest mb-2 animate-bounce">Summon Completed!</h2>
+      <p class="text-xs text-slate-400 mb-8">You successfully summoned the following mystical items</p>
+      
+      <div id="gacha-reveal-grid" class="grid grid-cols-5 gap-3 max-w-2xl mb-8"></div>
+      
+      <button onclick="game.ui.closeGachaReveal()" class="bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-black px-8 py-3 rounded-xl transition-all shadow-lg shadow-amber-500/20 hover:scale-105 uppercase tracking-wider text-xs">Confirm Summon</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- PeerJS WebRTC API -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script>
+    /*
+      =========================================
+      SLAYER LEGENDS 3D MMO CO-OP WORLD ENGINE
+      =========================================
+    */
+
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+      }
+      initCtx() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+      play(type) {
+        this.initCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        const now = this.ctx.currentTime;
+        switch(type) {
+          case 'hit':
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(10, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+            break;
+          case 'crit':
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+            break;
+          case 'deathstrike':
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+            break;
+          case 'levelUp':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(261.6, now);
+            osc.frequency.setValueAtTime(329.6, now + 0.1);
+            osc.frequency.setValueAtTime(392.0, now + 0.2);
+            osc.frequency.setValueAtTime(523.3, now + 0.3);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.5);
+            osc.start(now);
+            osc.stop(now + 0.5);
+            break;
+          case 'summon':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(200, now);
+            osc.frequency.exponentialRampToValueAtTime(1000, now + 0.4);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+            break;
+        }
+      }
+    }
+
+    const SUMMON_ITEMS = {
+      weapon: [
+        { name: "Bronze Blade", rarity: "Common", multiplier: 1.2, color: "text-slate-400" },
+        { name: "Silver Slasher", rarity: "Uncommon", multiplier: 1.8, color: "text-green-400" },
+        { name: "Steel Broadsword", rarity: "Rare", multiplier: 2.8, color: "text-sky-400" },
+        { name: "Dragon Tooth Glaive", rarity: "Epic", multiplier: 5.5, color: "text-purple-400" },
+        { name: "Excalibur Reborn", rarity: "Legendary", multiplier: 14.0, color: "text-amber-400" },
+        { name: "Infinity Apocalypse", rarity: "Mythic", multiplier: 50.0, color: "text-red-500 glow-mythic" }
+      ],
+      accessory: [
+        { name: "Iron Band", rarity: "Common", multiplier: 1.1, color: "text-slate-400" },
+        { name: "Jade Ring", rarity: "Uncommon", multiplier: 1.4, color: "text-green-400" },
+        { name: "Star Pendant", rarity: "Rare", multiplier: 2.0, color: "text-sky-400" },
+        { name: "Vampiric Amulet", rarity: "Epic", multiplier: 3.8, color: "text-purple-400" },
+        { name: "Heavenly Emblem", rarity: "Legendary", multiplier: 9.0, color: "text-amber-400" },
+        { name: "God Slayer Mark", rarity: "Mythic", multiplier: 32.0, color: "text-red-500 glow-mythic" }
+      ],
+      spirit: [
+        { name: "Tiny Spark", rarity: "Common", multiplier: 1.05, color: "text-slate-400", floatColor: 0x94a3b8 },
+        { name: "Breeze Fairy", rarity: "Uncommon", multiplier: 1.15, color: "text-green-400", floatColor: 0x4ade80 },
+        { name: "Glimmer Wisp", rarity: "Rare", multiplier: 1.3, color: "text-sky-400", floatColor: 0x38bdf8 },
+        { name: "Cinder Phoenix", rarity: "Epic", multiplier: 1.6, color: "text-purple-400", floatColor: 0xc084fc },
+        { name: "Astral Celestial", rarity: "Legendary", multiplier: 2.2, color: "text-amber-400", floatColor: 0xfacc15 },
+        { name: "Chaos Leviathan", rarity: "Mythic", multiplier: 4.5, color: "text-red-500 glow-mythic", floatColor: 0xf43f5e }
+      ]
+    };
+
+    class GameEngine {
+      constructor() {
+        this.sound = new SoundEngine();
+        this.initData();
+        this.init3D();
+        this.initManagers();
+        this.setupEvents();
+        this.loop();
+      }
+
+      initData() {
+        this.player = {
+          name: "Slayer_" + Math.floor(Math.random() * 9000 + 1000),
+          level: 1,
+          exp: 0,
+          gold: 500,
+          diamonds: 1000,
+          orbs: 0,
+          
+          stats: {
+            atk: 1,
+            hp: 1,
+            hpRec: 1,
+            critChance: 1,
+            critDmg: 1,
+            dsChance: 0,
+            dsDmg: 1
+          },
+
+          inventory: {
+            weapons: [ JSON.parse(JSON.stringify(SUMMON_ITEMS.weapon[0])) ],
+            accessories: [ JSON.parse(JSON.stringify(SUMMON_ITEMS.accessory[0])) ],
+            spirits: []
+          },
+          equipped: {
+            weapon: 0,
+            accessory: 0,
+            spirit: null
+          },
+
+          relics: {
+            critRelic: 0,
+            goldRelic: 0,
+            damageRelic: 0
+          },
+
+          guild: null,
+          friends: [],
+          autoBattle: true,
+
+          x: 0,
+          z: 0,
+          hp: 100,
+          maxHp: 100,
+          targetEnemy: null,
+          isAttacking: false,
+          skillCooldowns: [0, 0, 0, 0]
+        };
+
+        this.calcTotalStats();
+        this.player.hp = this.totalStats.maxHp;
+      }
+
+      calcTotalStats() {
+        const stats = this.player.stats;
+        
+        const equippedW = this.player.inventory.weapons[this.player.equipped.weapon];
+        const equippedA = this.player.inventory.accessories[this.player.equipped.accessory];
+        const weaponMult = equippedW ? equippedW.multiplier : 1.0;
+        const accMult = equippedA ? equippedA.multiplier : 1.0;
+
+        let spiritMult = 1.0;
+        if (this.player.equipped.spirit !== null) {
+          const equippedS = this.player.inventory.spirits[this.player.equipped.spirit];
+          if (equippedS) spiritMult = equippedS.multiplier;
+        }
+
+        const relicAtkBonus = this.player.relics.damageRelic * 0.15;
+        const relicCritBonus = this.player.relics.critRelic * 0.5;
+        const relicGoldBonus = this.player.relics.goldRelic * 0.2;
+
+        this.totalStats = {
+          maxHp: Math.floor((100 + stats.hp * 35) * accMult),
+          atk: Math.floor((10 + stats.atk * 8) * weaponMult * spiritMult * (1 + relicAtkBonus)),
+          hpRec: Math.floor(1 + stats.hpRec * 1.5),
+          critChance: 5 + (stats.critChance * 0.2) + relicCritBonus,
+          critDmg: 150 + (stats.critDmg * 5),
+          dsChance: (stats.dsChance * 0.1),
+          dsDmg: 300 + (stats.dsDmg * 10),
+          goldBonus: 1 + relicGoldBonus
+        };
+      }
+
+      init3D() {
+        const canvas = document.getElementById('game-canvas');
+        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.shadowMap.enabled = true;
+
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x06060c);
+        this.scene.fog = new THREE.FogExp2(0x06060c, 0.04);
+
+        this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        this.camera.position.set(0, 16, 18);
+        this.camera.lookAt(0, 0, 0);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+        this.scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff4d6, 0.85);
+        dirLight.position.set(15, 30, 15);
+        this.scene.add(dirLight);
+
+        const gridHelper = new THREE.GridHelper(200, 100, 0x1e293b, 0x0f172a);
+        this.scene.add(gridHelper);
+
+        // Player geometry
+        const playerGeo = new THREE.CylinderGeometry(0.5, 0.6, 1.8, 8);
+        const playerMat = new THREE.MeshLambertMaterial({ color: 0xeab308 });
+        this.playerMesh = new THREE.Mesh(playerGeo, playerMat);
+        this.playerMesh.position.set(0, 0.9, 0);
+        this.scene.add(this.playerMesh);
+
+        // Familiar spirit mesh
+        const spiritGeo = new THREE.SphereGeometry(0.25, 8, 8);
+        const spiritMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        this.spiritMesh = new THREE.Mesh(spiritGeo, spiritMat);
+        this.scene.add(this.spiritMesh);
+
+        this.monsters3D = [];
+        this.peers3D = new Map();
+        this.damageLabels = [];
+
+        window.addEventListener('resize', () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+
+      initManagers() {
+        this.ui = new UIManager(this);
+        this.summon = new SummonManager(this);
+        this.net = new NetworkManager(this);
+        this.social = new SocialManager(this);
+      }
+
+      setupEvents() {
+        this.keys = {};
+        window.addEventListener('keydown', (e) => {
+          this.sound.initCtx();
+          this.keys[e.key.toLowerCase()] = true;
+        });
+        window.addEventListener('keyup', (e) => this.keys[e.key.toLowerCase()] = false);
+      }
+
+      spawnMonster(customId = null, customX = null, customZ = null, customIsBoss = null) {
+        // Limit total active monsters to keep performance optimized
+        if (this.monsters3D.length >= 10 && !customId) return;
+
+        const x = customX !== null ? customX : (Math.random() - 0.5) * 50;
+        const z = customZ !== null ? customZ : (Math.random() - 0.5) * 50;
+        const isBoss = customIsBoss !== null ? customIsBoss : Math.random() < 0.2;
+        const monsterType = isBoss ? "Hellfire Gargoyle Boss" : "Forest Imp Ranger";
+
+        const geo = isBoss ? new THREE.BoxGeometry(2.2, 2.8, 2.2) : new THREE.BoxGeometry(1.1, 1.3, 1.1);
+        const col = isBoss ? 0xef4444 : 0x22c55e;
+        const mat = new THREE.MeshLambertMaterial({ color: col });
+        const mesh = new THREE.Mesh(geo, mat);
+
+        mesh.position.set(x, isBoss ? 1.4 : 0.65, z);
+        this.scene.add(mesh);
+
+        const hp = isBoss ? 1500 * this.player.level : 100 * this.player.level;
+        const id = customId || Math.random().toString(36).substring(2, 9);
+
+        const newMon = {
+          id,
+          mesh,
+          type: monsterType,
+          isBoss,
+          hp,
+          maxHp: hp,
+          x,
+          z
+        };
+
+        this.monsters3D.push(newMon);
+        this.ui.updateMonsterCount();
+
+        // If I am hosting, sync spawn info to peer connections
+        if (this.net.isHost && !customId) {
+          this.net.broadcastMonsterSpawn(newMon);
+        }
+      }
+
+      loop() {
+        requestAnimationFrame(() => this.loop());
+
+        const dt = 0.016;
+        
+        // Update Skill Cooldown durations
+        for (let i = 0; i < 4; i++) {
+          if (this.player.skillCooldowns[i] > 0) {
+            this.player.skillCooldowns[i] -= dt;
+            if (this.player.skillCooldowns[i] < 0) this.player.skillCooldowns[i] = 0;
+            this.ui.updateSkillCooldownUI(i, this.player.skillCooldowns[i]);
+          }
+        }
+
+        // Apply health recovery over time
+        if (this.player.hp < this.totalStats.maxHp) {
+          this.player.hp += this.totalStats.hpRec * dt;
+          if (this.player.hp > this.totalStats.maxHp) this.player.hp = this.totalStats.maxHp;
+        }
+
+        let dx = 0;
+        let dz = 0;
+        const speed = 7.5;
+
+        // Player inputs and auto-target loop
+        if (this.player.autoBattle) {
+          if (!this.player.targetEnemy && this.monsters3D.length > 0) {
+            // Find closest monster
+            let closest = null;
+            let minDist = Infinity;
+            this.monsters3D.forEach(m => {
+              const d = Math.sqrt((m.x - this.player.x)**2 + (m.z - this.player.z)**2);
+              if (d < minDist) {
+                minDist = d;
+                closest = m;
+              }
+            });
+            this.player.targetEnemy = closest;
+          }
+
+          if (this.player.targetEnemy) {
+            const target = this.player.targetEnemy;
+            // Verify target still exists in active array
+            const exists = this.monsters3D.some(m => m.id === target.id);
+            if (!exists) {
+              this.player.targetEnemy = null;
+            } else {
+              const dist = Math.sqrt((target.x - this.player.x)**2 + (target.z - this.player.z)**2);
+              if (dist > 1.8) {
+                dx = (target.x - this.player.x) / dist;
+                dz = (target.z - this.player.z) / dist;
+              } else {
+                this.executeAttack(target);
+              }
+            }
+          }
+        } else {
+          if (this.keys['w'] || this.keys['arrowup']) dz = -1;
+          if (this.keys['s'] || this.keys['arrowdown']) dz = 1;
+          if (this.keys['a'] || this.keys['arrowleft']) dx = -1;
+          if (this.keys['d'] || this.keys['arrowright']) dx = 1;
+
+          if (dx !== 0 || dz !== 0) {
+            const len = Math.sqrt(dx*dx + dz*dz);
+            dx /= len;
+            dz /= len;
+          }
+        }
+
+        this.player.x += dx * speed * dt;
+        this.player.z += dz * speed * dt;
+        this.playerMesh.position.set(this.player.x, 0.9, this.player.z);
+
+        // Position spirit
+        if (this.player.equipped.spirit !== null) {
+          const time = Date.now() * 0.003;
+          this.spiritMesh.position.set(
+            this.player.x + Math.sin(time) * 1.5,
+            1.2 + Math.cos(time * 0.5) * 0.25,
+            this.player.z + Math.cos(time) * 1.5
+          );
+        } else {
+          this.spiritMesh.position.set(0, -99, 0);
+        }
+
+        // Camera positioning tracking
+        const camTargetX = this.player.x;
+        const camTargetZ = this.player.z + 18;
+        this.camera.position.x += (camTargetX - this.camera.position.x) * 0.1;
+        this.camera.position.z += (camTargetZ - this.camera.position.z) * 0.1;
+        this.camera.lookAt(this.player.x, 0.8, this.player.z);
+
+        // Host handles world entity spawn tick, Clients receive it over WebRTC
+        if (this.net.isHost || !this.net.peer) {
+          if (this.monsters3D.length < 5) {
+            this.spawnMonster();
+          }
+          // Move monsters slightly towards closest visible player
+          this.monsters3D.forEach((mon) => {
+            let targetPlayer = this.player;
+            let targetDist = Math.sqrt((this.player.x - mon.x)**2 + (this.player.z - mon.z)**2);
+
+            this.peers3D.forEach((p) => {
+              const d = Math.sqrt((p.mesh.position.x - mon.x)**2 + (p.mesh.position.z - mon.z)**2);
+              if (d < targetDist) {
+                targetDist = d;
+                targetPlayer = { x: p.mesh.position.x, z: p.mesh.position.z };
+              }
+            });
+
+            if (targetDist < 18 && targetDist > 1.2) {
+              mon.x += ((targetPlayer.x - mon.x) / targetDist) * 2.0 * dt;
+              mon.z += ((targetPlayer.z - mon.z) / targetDist) * 2.0 * dt;
+              mon.mesh.position.set(mon.x, mon.mesh.position.y, mon.z);
+            }
+          });
+          // Host sends monster positions to all clients
+          if (this.net.isHost) {
+            this.net.broadcastMonsterPositions();
+          }
+        }
+
+        this.net.broadcastState();
+        this.renderScreenProjections();
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      executeAttack(target) {
+        if (this.player.isAttacking) return;
+        this.player.isAttacking = true;
+
+        setTimeout(() => { this.player.isAttacking = false; }, 320);
+
+        // Basic swing rotate animation
+        const initialRot = this.playerMesh.rotation.y;
+        this.playerMesh.rotation.y += 0.8;
+        setTimeout(() => { this.playerMesh.rotation.y = initialRot; }, 120);
+
+        let damage = this.totalStats.atk;
+        let isCrit = Math.random() * 100 < this.totalStats.critChance;
+        let isDS = false;
+
+        if (isCrit) {
+          damage = Math.floor(damage * (this.totalStats.critDmg / 100));
+          if (Math.random() * 100 < this.totalStats.dsChance) {
+            isDS = true;
+            damage = Math.floor(damage * (this.totalStats.dsDmg / 100));
+            this.sound.play('deathstrike');
+          } else {
+            this.sound.play('crit');
+          }
+        } else {
+          this.sound.play('hit');
+        }
+
+        // Apply hit on targeted entity
+        target.hp -= damage;
+        this.spawnDamageText(target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), damage, isDS ? 'ds' : (isCrit ? 'crit' : 'normal'));
+
+        // Broadcast raw attack to peer connections
+        this.net.broadcastAttackHit(target.id, damage, isDS ? 'ds' : (isCrit ? 'crit' : 'normal'));
+
+        if (target.hp <= 0) {
+          this.handleMonsterDeath(target);
+        }
+      }
+
+      handleMonsterDeath(target) {
+        // Clean up from active 3D array
+        this.scene.remove(target.mesh);
+        this.monsters3D = this.monsters3D.filter(m => m.id !== target.id);
+        this.ui.updateMonsterCount();
+
+        if (this.player.targetEnemy === target) {
+          this.player.targetEnemy = null;
+        }
+
+        // Rewards logic
+        const goldLoot = Math.floor((target.isBoss ? 300 : 50) * this.player.level * this.totalStats.goldBonus);
+        const diamondLoot = target.isBoss ? 50 : 10;
+        const expGained = target.isBoss ? 300 : 40;
+
+        this.player.gold += goldLoot;
+        this.player.diamonds += diamondLoot;
+        this.player.exp += expGained;
+
+        this.spawnDamageText(this.playerMesh.position.clone(), `+${goldLoot} Gold`, 'gold');
+        this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 0.4, 0)), `+${diamondLoot} Gems`, 'gems');
+
+        // Check levels
+        const reqExp = this.player.level * 100;
+        if (this.player.exp >= reqExp) {
+          this.player.exp -= reqExp;
+          this.player.level += 1;
+          this.player.diamonds += 250;
+          this.sound.play('levelUp');
+          this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0, 1.8, 0)), "LEVEL UP!", "levelUp");
+        }
+
+        // Broadcast target death to force removal across other player screens
+        this.net.broadcastMonsterDeath(target.id);
+        this.ui.updateHUD();
+      }
+
+      spawnDamageText(worldPos, text, type) {
+        const el = document.createElement('div');
+        el.className = 'absolute font-black tracking-wider text-xs whitespace-nowrap transition-all duration-1000 transform pointer-events-none scale-100 opacity-100 z-50';
+        
+        switch(type) {
+          case 'normal':
+            el.className += ' text-slate-100 text-sm font-semibold drop-shadow-[0_2px_2px_rgba(0,0,0,1)]';
+            break;
+          case 'crit':
+            el.className += ' text-amber-400 text-base font-extrabold cinzel uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,1)] scale-110';
+            break;
+          case 'ds':
+            el.className += ' text-red-500 text-lg font-black cinzel uppercase tracking-widest drop-shadow-[0_4px_6px_rgba(239,68,68,0.4)] scale-125 glow-mythic';
+            break;
+          case 'gold':
+            el.className += ' text-yellow-300 text-xs font-bold drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]';
+            break;
+          case 'gems':
+            el.className += ' text-sky-400 text-xs font-bold drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]';
+            break;
+          case 'levelUp':
+            el.className += ' text-green-400 text-lg font-black cinzel tracking-widest drop-shadow-[0_2px_8px_rgba(34,197,94,0.5)] animate-bounce';
+            break;
+        }
+
+        el.innerText = text;
+        document.getElementById('ui-projector').appendChild(el);
+
+        this.damageLabels.push({
+          el,
+          pos: worldPos,
+          yOffset: 0.0,
+          opacity: 1.0,
+          created: Date.now()
+        });
+      }
+
+      renderScreenProjections() {
+        const tempV = new THREE.Vector3();
+        const widthHalf = window.innerWidth / 2;
+        const heightHalf = window.innerHeight / 2;
+        const now = Date.now();
+
+        this.damageLabels = this.damageLabels.filter((label) => {
+          const age = now - label.created;
+          if (age > 1000) {
+            label.el.remove();
+            return false;
+          }
+
+          label.yOffset += 1.8 * 0.016;
+          tempV.copy(label.pos);
+          tempV.y += label.yOffset;
+
+          tempV.project(this.camera);
+
+          const x = (tempV.x * widthHalf) + widthHalf;
+          const y = -(tempV.y * heightHalf) + heightHalf;
+
+          label.el.style.left = `${x}px`;
+          label.el.style.top = `${y}px`;
+          
+          const progress = age / 1000;
+          label.el.style.opacity = 1.0 - progress;
+          label.el.style.transform = `translate(-50%, -50%) scale(${1.0 + progress * 0.25})`;
+
+          return true;
+        });
+      }
+    }
+
+    class SummonManager {
+      constructor(game) {
+        this.game = game;
+      }
+
+      pull(bannerType, count) {
+        const price = bannerType === 'spirit' ? (count === 5 ? 700 : 150) : (count === 10 ? 900 : 100);
+        if (this.game.player.diamonds < price) {
+          alert("Insufficient Diamonds! Hunt monsters or Ascend to earn more.");
+          return;
+        }
+
+        this.game.player.diamonds -= price;
+        this.game.sound.play('summon');
+
+        const container = document.getElementById('gacha-reveal-grid');
+        container.innerHTML = '';
+        
+        const bannerItems = SUMMON_ITEMS[bannerType];
+
+        for (let i = 0; i < count; i++) {
+          const rand = Math.random() * 100;
+          let selected = bannerItems[0];
+
+          if (rand < 0.05) selected = bannerItems[5];
+          else if (rand < 0.5) selected = bannerItems[4];
+          else if (rand < 3.0) selected = bannerItems[3];
+          else if (rand < 15.0) selected = bannerItems[2];
+          else if (rand < 45.0) selected = bannerItems[1];
+
+          const listName = bannerType === 'weapon' ? 'weapons' : (bannerType === 'accessory' ? 'accessories' : 'spirits');
+          this.game.player.inventory[listName].push(JSON.parse(JSON.stringify(selected)));
+
+          const card = document.createElement('div');
+          card.className = 'bg-slate-900 border-2 border-slate-800 p-4 rounded-xl flex flex-col items-center justify-center text-center shadow-md';
+          
+          let colorBorder = "border-slate-800";
+          if (selected.rarity === 'Legendary') colorBorder = "border-amber-500 animate-pulse";
+          if (selected.rarity === 'Mythic') colorBorder = "border-red-500 glow-mythic";
+
+          card.className += ` ${colorBorder}`;
+
+          card.innerHTML = `
+            <div class="text-[10px] uppercase font-bold text-slate-500">${selected.rarity}</div>
+            <div class="font-extrabold text-sm ${selected.color} mt-1">${selected.name}</div>
+            <div class="text-[10px] text-green-400 mt-2 font-mono">x${selected.multiplier} Stats</div>
+          `;
+          container.appendChild(card);
+        }
+
+        this.game.ui.updateHUD();
+        document.getElementById('gacha-reveal-modal').classList.remove('hidden');
+      }
+    }
+
+    class UIManager {
+      constructor(game) {
+        this.game = game;
+        this.currentTab = 'slayer';
+        this.currentGearTab = 'weapons';
+        this.selectedGearIndex = null;
+        this.selectedGearType = null;
+        
+        this.initStatList();
+        this.updateHUD();
+      }
+
+      changeTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.remove('bg-slate-800', 'text-amber-400');
+          btn.classList.add('text-slate-400');
+        });
+        
+        const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+        if (activeBtn) {
+          activeBtn.classList.remove('text-slate-400');
+          activeBtn.classList.add('bg-slate-800', 'text-amber-400');
+        }
+
+        document.getElementById('tab-slayer').classList.add('hidden');
+        document.getElementById('tab-gear').classList.add('hidden');
+        document.getElementById('tab-summon').classList.add('hidden');
+        document.getElementById('tab-growth').classList.add('hidden');
+        document.getElementById('tab-multiplayer').classList.add('hidden');
+
+        document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+        const titles = {
+          slayer: ["Slayer Stats", "Gold enhancements"],
+          gear: ["Inventory & Armory", "Equip weapon skins"],
+          summon: ["Summon Portal", "Acquire legend weapons"],
+          growth: ["Core Growth System", "Ancient relics & Orbs"],
+          multiplayer: ["Co-Op Worlds", "Peer lobby hosting sync"]
+        };
+        
+        document.getElementById('panel-title').innerText = titles[tabId][0];
+        document.getElementById('panel-subtitle').innerText = titles[tabId][1];
+
+        if (tabId === 'gear') this.updateGearGrid();
+        if (tabId === 'growth') this.updateRelicsList();
+      }
+
+      changeGearTab(type) {
+        this.currentGearTab = type;
+        document.getElementById('gear-tab-weapons').className = 'text-xs font-bold py-1.5 ' + (type === 'weapons' ? 'border-b-2 border-amber-500 text-amber-400' : 'text-slate-400');
+        document.getElementById('gear-tab-accessories').className = 'text-xs font-bold py-1.5 ' + (type === 'accessories' ? 'border-b-2 border-amber-500 text-amber-400' : 'text-slate-400');
+        document.getElementById('gear-tab-spirits').className = 'text-xs font-bold py-1.5 ' + (type === 'spirits' ? 'border-b-2 border-amber-500 text-amber-400' : 'text-slate-400');
+        this.updateGearGrid();
+      }
+
+      updateGearGrid() {
+        const grid = document.getElementById('gear-grid');
+        grid.innerHTML = '';
+
+        const list = this.game.player.inventory[this.currentGearTab] || [];
+        list.forEach((item, index) => {
+          const btn = document.createElement('button');
+          
+          let isEquipped = false;
+          if (this.currentGearTab === 'weapons' && this.game.player.equipped.weapon === index) isEquipped = true;
+          if (this.currentGearTab === 'accessories' && this.game.player.equipped.accessory === index) isEquipped = true;
+          if (this.currentGearTab === 'spirits' && this.game.player.equipped.spirit === index) isEquipped = true;
+
+          let colorBorder = isEquipped ? "border-amber-400 bg-amber-500/10" : "border-slate-800 bg-slate-950/60";
+          btn.className = `w-full aspect-square border rounded-xl flex flex-col items-center justify-center p-2 text-center relative hover:border-slate-500 transition-all ${colorBorder}`;
+
+          btn.innerHTML = `
+            <div class="text-[8px] uppercase font-bold text-slate-500">${item.rarity}</div>
+            <div class="font-extrabold text-[10px] line-clamp-2 ${item.color} mt-0.5 leading-tight">${item.name}</div>
+            ${isEquipped ? `<span class="absolute -top-1.5 -right-1.5 bg-amber-500 text-slate-950 text-[8px] font-black px-1 rounded-full uppercase">E</span>` : ''}
+          `;
+
+          btn.onclick = () => {
+            this.selectedGearIndex = index;
+            this.selectedGearType = this.currentGearTab;
+            this.showGearInfo(item);
+          };
+
+          grid.appendChild(btn);
+        });
+      }
+
+      showGearInfo(item) {
+        const box = document.getElementById('gear-info-box');
+        box.classList.remove('hidden');
+        document.getElementById('gear-info-name').innerText = item.name;
+        document.getElementById('gear-info-name').className = `font-bold ${item.color}`;
+        document.getElementById('gear-info-rarity').innerText = item.rarity;
+        document.getElementById('gear-info-desc').innerText = `Multiplies damage or defense attributes by x${item.multiplier} multiplier.`;
+      }
+
+      closeGachaReveal() {
+        document.getElementById('gacha-reveal-modal').classList.add('hidden');
+        this.updateHUD();
+      }
+
+      initStatList() {
+        const stats = [
+          { key: 'atk', label: 'Attack Speed & Power', icon: 'fa-sword', col: 'text-amber-500' },
+          { key: 'hp', label: 'Constitution Health Points', icon: 'fa-shield', col: 'text-red-500' },
+          { key: 'hpRec', label: 'HP Natural Recovery', icon: 'fa-heart-circle-bolt', col: 'text-emerald-500' },
+          { key: 'critChance', label: 'Crit Hit Chance %', icon: 'fa-bullseye', col: 'text-sky-500' },
+          { key: 'critDmg', label: 'Crit Burst Damage %', icon: 'fa-burst', col: 'text-purple-500' },
+          { key: 'dsChance', label: 'Death Strike Chance', icon: 'fa-skull-crossbones', col: 'text-rose-600' },
+          { key: 'dsDmg', label: 'Death Strike Damage %', icon: 'fa-biohazard', col: 'text-pink-500' }
+        ];
+
+        const container = document.getElementById('stat-upgrade-list');
+        container.innerHTML = '';
+
+        stats.forEach((st) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between bg-slate-950/60 p-3 rounded-xl border border-slate-800/60';
+          
+          const currentVal = this.game.player.stats[st.key];
+          const cost = Math.floor(10 + Math.pow(currentVal, 1.6) * 15);
+
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center ${st.col}">
+                <i class="fa-solid ${st.icon}"></i>
+              </div>
+              <div>
+                <div class="font-bold text-xs text-slate-200">${st.label}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Lv. <span id="stat-lv-${st.key}">${currentVal}</span></div>
+              </div>
+            </div>
+            <button onclick="game.player.upgradeStat('${st.key}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition-colors flex flex-col items-center min-w-[70px]">
+              <span>Upgrade</span>
+              <span class="text-[9px] font-bold"><i class="fa-solid fa-coins mr-1"></i><span id="stat-cost-${st.key}">${cost}</span></span>
+            </button>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      updateHUD() {
+        this.game.calcTotalStats();
+
+        const fmt = (num) => num.toLocaleString();
+
+        document.getElementById('hud-level').innerText = this.game.player.level;
+        document.getElementById('hud-gold').innerText = fmt(this.game.player.gold);
+        document.getElementById('hud-diamonds').innerText = fmt(this.game.player.diamonds);
+        document.getElementById('hud-orbs').innerText = fmt(this.game.player.orbs);
+        document.getElementById('hud-name').innerText = this.game.player.name;
+
+        const reqExp = this.game.player.level * 100;
+        const pct = (this.game.player.exp / reqExp) * 100;
+        document.getElementById('hud-exp-bar').style.width = `${pct}%`;
+        document.getElementById('hud-exp-txt').innerText = `EXP: ${fmt(this.game.player.exp)} / ${fmt(reqExp)}`;
+
+        document.getElementById('stat-tot-atk').innerText = `${this.game.totalStats.atk} ATK`;
+        document.getElementById('stat-tot-crit-chance').innerText = `${this.game.totalStats.critChance.toFixed(1)}%`;
+        document.getElementById('stat-tot-crit-dmg').innerText = `${this.game.totalStats.critDmg}%`;
+        document.getElementById('stat-tot-ds-chance').innerText = `${this.game.totalStats.dsChance.toFixed(2)}%`;
+
+        Object.keys(this.game.player.stats).forEach(key => {
+          const lvSpan = document.getElementById(`stat-lv-${key}`);
+          const costSpan = document.getElementById(`stat-cost-${key}`);
+          if (lvSpan && costSpan) {
+            const currentVal = this.game.player.stats[key];
+            const cost = Math.floor(10 + Math.pow(currentVal, 1.6) * 15);
+            lvSpan.innerText = currentVal;
+            costSpan.innerText = fmt(cost);
+          }
+        });
+
+        const pending = Math.floor(this.game.player.level * 1.5);
+        document.getElementById('ascend-pending-orbs').innerText = pending;
+      }
+
+      updateRelicsList() {
+        const container = document.getElementById('relics-list');
+        container.innerHTML = '';
+
+        const relicSpecs = [
+          { key: 'damageRelic', name: 'Relic of the Red Sun', desc: '+15% Multiplicative Attack Damage per level', icon: 'fa-sun', col: 'text-red-500' },
+          { key: 'critRelic', name: 'Relic of the Crescent Moon', desc: '+0.5% Flat Critical Rate per level', icon: 'fa-moon', col: 'text-sky-400' },
+          { key: 'goldRelic', name: 'Relic of the Star Cluster', desc: '+20% Gold Loot Bonus per level', icon: 'fa-star', col: 'text-yellow-400' }
+        ];
+
+        relicSpecs.forEach(rel => {
+          const currentLv = this.game.player.relics[rel.key];
+          const upgradeCost = (currentLv + 1) * 5;
+
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs';
+          card.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center ${rel.col}">
+                <i class="fa-solid ${rel.icon}"></i>
+              </div>
+              <div>
+                <div class="font-bold text-slate-200">${rel.name}</div>
+                <div class="text-[10px] text-slate-400">${rel.desc}</div>
+                <div class="text-[10px] text-purple-400 mt-0.5">Lv. ${currentLv}</div>
+              </div>
+            </div>
+            <button onclick="game.player.upgradeRelic('${rel.key}')" class="bg-purple-600 hover:bg-purple-700 text-white text-[10px] font-bold px-3 py-2 rounded-lg transition-colors flex flex-col items-center">
+              <span>Level Up</span>
+              <span class="font-mono text-purple-200 text-[9px] mt-0.5"><i class="fa-solid fa-circle-nodes mr-1"></i>${upgradeCost}</span>
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      updateSkillCooldownUI(index, duration) {
+        const overlay = document.getElementById(`skill-cooldown-${index}`);
+        if (!overlay) return;
+        if (duration > 0) {
+          overlay.style.opacity = 1;
+          overlay.innerText = `${Math.ceil(duration)}s`;
+        } else {
+          overlay.style.opacity = 0;
+        }
+      }
+
+      updateMonsterCount() {
+        document.getElementById('lobby-monsters-count').innerText = this.game.monsters3D.length;
+      }
+
+      playSound(type) {
+        this.game.sound.play(type);
+      }
+    }
+
+    // Direct Browser P2P Co-op Matchmaking Manager via WebRTC PeerJS
+    class NetworkManager {
+      constructor(game) {
+        this.game = game;
+        this.peer = null;
+        this.conn = null;
+        this.isHost = false;
+        this.activePeerConns = [];
+      }
+
+      hostRoom() {
+        const generatedCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+        this.peer = new Peer(generatedCode);
+
+        this.peer.on('open', (id) => {
+          this.isHost = true;
+          document.getElementById('multi-my-code').innerText = id;
+          document.getElementById('lobby-host-indicator').innerText = `Lobby Creator (Hosting)`;
+          this.game.social.addChatLog(`[System] Room created: ${id}. Give code to your friends!`);
+        });
+
+        this.peer.on('connection', (conn) => {
+          this.activePeerConns.push(conn);
+          this.game.social.addChatLog(`[System] Friend joined your world lobby.`);
+          this.setupPeerEvents(conn);
+          
+          // Instantly sync existing world entities (monsters) to the new joiner
+          this.syncWorldToNewPeer(conn);
+        });
+      }
+
+      joinRoom() {
+        const targetId = document.getElementById('multi-join-id').value.trim().toUpperCase();
+        if (!targetId) return;
+
+        this.peer = new Peer();
+        this.peer.on('open', () => {
+          this.conn = this.peer.connect(targetId);
+          document.getElementById('lobby-host-indicator').innerText = `Guest (Joined Lobby: ${targetId})`;
+          this.setupPeerEvents(this.conn);
+        });
+      }
+
+      setupPeerEvents(conn) {
+        conn.on('open', () => {
+          this.game.social.addChatLog(`[System] Connected successfully over WebRTC. Syncing co-op space...`);
+        });
+
+        conn.on('data', (data) => {
+          switch (data.type) {
+            case 'STATE_UPDATE':
+              this.handleRemotePlayerState(data.payload);
+              break;
+            case 'CHAT':
+              this.game.social.addChatLog(data.payload);
+              break;
+            case 'SPAWN_MONSTER':
+              // Client receives authoritative host's monster spawns
+              this.game.spawnMonster(data.payload.id, data.payload.x, data.payload.z, data.payload.isBoss);
+              break;
+            case 'MONSTER_DEATH':
+              this.handleMonsterDeathNotification(data.payload.id);
+              break;
+            case 'ATTACK_HIT':
+              this.handleMonsterDamageNotification(data.payload.id, data.payload.damage, data.payload.hitType);
+              break;
+            case 'SYNC_WORLD':
+              this.handleWorldSync(data.payload.monsters);
+              break;
+            case 'MONSTER_POSITIONS':
+              this.handleMonsterPositionsSync(data.payload.monsters);
+              break;
+          }
+        });
+      }
+
+      syncWorldToNewPeer(conn) {
+        const monsterPayload = this.game.monsters3D.map(m => ({
+          id: m.id,
+          x: m.x,
+          z: m.z,
+          isBoss: m.isBoss,
+          hp: m.hp,
+          maxHp: m.maxHp
+        }));
+        conn.send({
+          type: 'SYNC_WORLD',
+          payload: { monsters: monsterPayload }
+        });
+      }
+
+      handleWorldSync(monsters) {
+        // Clear all previous local client-side monsters
+        this.game.monsters3D.forEach(m => this.game.scene.remove(m.mesh));
+        this.game.monsters3D = [];
+
+        // Spawn monsters identical to host
+        monsters.forEach(m => {
+          this.game.spawnMonster(m.id, m.x, m.z, m.isBoss);
+          const localMon = this.game.monsters3D.find(lm => lm.id === m.id);
+          if (localMon) {
+            localMon.hp = m.hp;
+            localMon.maxHp = m.maxHp;
+          }
+        });
+        this.game.ui.updateMonsterCount();
+      }
+
+      broadcastMonsterPositions() {
+        const payload = this.game.monsters3D.map(m => ({
+          id: m.id,
+          x: m.x,
+          z: m.z
+        }));
+        this.activePeerConns.forEach(conn => {
+          if (conn.open) {
+            conn.send({
+              type: 'MONSTER_POSITIONS',
+              payload: { monsters: payload }
+            });
+          }
+        });
+      }
+
+      handleMonsterPositionsSync(monsters) {
+        monsters.forEach(m => {
+          const localMon = this.game.monsters3D.find(lm => lm.id === m.id);
+          if (localMon) {
+            localMon.x = m.x;
+            localMon.z = m.z;
+            localMon.mesh.position.set(m.x, localMon.mesh.position.y, m.z);
+          }
+        });
+      }
+
+      broadcastMonsterSpawn(mon) {
+        const packet = {
+          type: 'SPAWN_MONSTER',
+          payload: {
+            id: mon.id,
+            x: mon.x,
+            z: mon.z,
+            isBoss: mon.isBoss
+          }
+        };
+        this.activePeerConns.forEach(conn => {
+          if (conn.open) conn.send(packet);
+        });
+      }
+
+      broadcastAttackHit(monsterId, damage, hitType) {
+        const packet = {
+          type: 'ATTACK_HIT',
+          payload: { id: monsterId, damage, hitType }
+        };
+        if (this.isHost) {
+          this.activePeerConns.forEach(conn => {
+            if (conn.open) conn.send(packet);
+          });
+        } else if (this.conn && this.conn.open) {
+          this.conn.send(packet);
+        }
+      }
+
+      handleMonsterDamageNotification(id, damage, hitType) {
+        const target = this.game.monsters3D.find(m => m.id === id);
+        if (target) {
+          target.hp -= damage;
+          this.game.spawnDamageText(target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), damage, hitType);
+          if (target.hp <= 0 && !this.isHost) {
+            // Clients clean up target locally
+            this.game.scene.remove(target.mesh);
+            this.game.monsters3D = this.game.monsters3D.filter(m => m.id !== id);
+            this.game.ui.updateMonsterCount();
+          }
+        }
+      }
+
+      broadcastMonsterDeath(id) {
+        const packet = {
+          type: 'MONSTER_DEATH',
+          payload: { id }
+        };
+        if (this.isHost) {
+          this.activePeerConns.forEach(conn => {
+            if (conn.open) conn.send(packet);
+          });
+        } else if (this.conn && this.conn.open) {
+          this.conn.send(packet);
+        }
+      }
+
+      handleMonsterDeathNotification(id) {
+        const target = this.game.monsters3D.find(m => m.id === id);
+        if (target) {
+          this.game.scene.remove(target.mesh);
+          this.game.monsters3D = this.game.monsters3D.filter(m => m.id !== id);
+          this.game.ui.updateMonsterCount();
+        }
+      }
+
+      handleRemotePlayerState(remote) {
+        const peers = this.game.peers3D;
+        if (!peers.has(remote.id)) {
+          const peerGeo = new THREE.CylinderGeometry(0.5, 0.6, 1.8, 8);
+          const peerMat = new THREE.MeshLambertMaterial({ color: 0xc084fc });
+          const mesh = new THREE.Mesh(peerGeo, peerMat);
+          this.game.scene.add(mesh);
+          peers.set(remote.id, { mesh, label: remote.name });
+          this.game.social.addChatLog(`[System] Player ${remote.name} joined the battleground!`);
+        }
+
+        const peerRef = peers.get(remote.id);
+        peerRef.mesh.position.set(remote.x, 0.9, remote.z);
+      }
+
+      broadcastState() {
+        if (!this.peer) return;
+
+        const packet = {
+          type: 'STATE_UPDATE',
+          payload: {
+            id: this.peer.id,
+            name: this.game.player.name,
+            x: this.game.player.x,
+            z: this.game.player.z,
+            level: this.game.player.level
+          }
+        };
+
+        if (this.isHost) {
+          this.activePeerConns.forEach((conn) => {
+            if (conn.open) conn.send(packet);
+          });
+        } else if (this.conn && this.conn.open) {
+          this.conn.send(packet);
+        }
+      }
+    }
+
+    class SocialManager {
+      constructor(game) {
+        this.game = game;
+      }
+
+      sendChatMessage(event) {
+        event.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const formatted = `[${this.game.player.name}]: ${text}`;
+        this.addChatLog(formatted);
+        input.value = '';
+
+        if (this.game.net.peer) {
+          const packet = { type: 'CHAT', payload: formatted };
+          if (this.game.net.isHost) {
+            this.game.net.activePeerConns.forEach(c => { if(c.open) c.send(packet); });
+          } else if (this.game.net.conn && this.game.net.conn.open) {
+            this.game.net.conn.send(packet);
+          }
+        }
+      }
+
+      addChatLog(text) {
+        const chat = document.getElementById('chat-messages');
+        const line = document.createElement('div');
+        line.innerText = text;
+        chat.appendChild(line);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      createGuild() {
+        const guildName = prompt("Enter Guild Name (Min 3 characters):");
+        if (guildName && guildName.trim().length >= 3) {
+          this.game.player.guild = guildName;
+          document.getElementById('guild-status').innerHTML = `
+            <div class="flex justify-between items-center text-amber-400 font-bold">
+              <span>Guild: ${guildName}</span>
+              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded">Master</span>
+            </div>
+            <div class="mt-1 text-[10px]">Stat Multiplier Bonus: <span class="text-green-400">+10% Attack Damage</span></div>
+          `;
+          this.addChatLog(`[System] You created a new alliance under the flag of [${guildName}]!`);
+        }
+      }
+    }
+
+    // Prototyped methods
+    GameEngine.prototype.upgradeStat = function(statKey) {
+      const currentVal = this.player.stats[statKey];
+      const cost = Math.floor(10 + Math.pow(currentVal, 1.6) * 15);
+
+      if (this.player.gold < cost) {
+        alert("Not enough Gold! Defeat monsters to collect more.");
+        return;
+      }
+
+      this.player.gold -= cost;
+      this.player.stats[statKey] += 1;
+      
+      this.sound.play('hit');
+      this.ui.updateHUD();
+    };
+
+    GameEngine.prototype.upgradeRelic = function(relicKey) {
+      const currentVal = this.player.relics[relicKey];
+      const cost = (currentVal + 1) * 5;
+
+      if (this.player.orbs < cost) {
+        alert("Not enough Black Orbs! Ascend to claim yours.");
+        return;
+      }
+
+      this.player.orbs -= cost;
+      this.player.relics[relicKey] += 1;
+
+      this.sound.play('levelUp');
+      this.ui.updateRelicsList();
+      this.ui.updateHUD();
+    };
+
+    GameEngine.prototype.ascend = function() {
+      if (this.player.level < 50) {
+        alert("Ascension requires minimum Level 50 to complete!");
+        return;
+      }
+
+      const pending = Math.floor(this.player.level * 1.5);
+      this.player.orbs += pending;
+      this.player.level = 1;
+      this.player.exp = 0;
+      this.player.gold = 500;
+
+      this.sound.play('levelUp');
+      this.ui.updateHUD();
+      this.ui.updateRelicsList();
+      this.social.addChatLog(`[System] Underwent Dark Ascension! Acquired ${pending} Black Orbs.`);
+    };
+
+    GameEngine.prototype.castSkill = function(skillIndex) {
+      if (this.player.skillCooldowns[skillIndex] > 0) return;
+
+      const cooldowns = [10, 15, 6, 20];
+      this.player.skillCooldowns[skillIndex] = cooldowns[skillIndex];
+
+      // Skill 1: Blade Storm
+      if (skillIndex === 0) {
+        this.sound.play('crit');
+        this.spawnDamageText(this.playerMesh.position.clone(), "BLADE STORM!", "crit");
+        this.monsters3D.forEach((mon) => {
+          const dist = Math.sqrt((this.player.x - mon.x)**2 + (this.player.z - mon.z)**2);
+          if (dist < 10) {
+            const dmg = this.totalStats.atk * 3;
+            mon.hp -= dmg;
+            this.spawnDamageText(mon.mesh.position.clone(), `${dmg} Storm`, 'crit');
+            this.net.broadcastAttackHit(mon.id, dmg, 'crit');
+            if (mon.hp <= 0) this.handleMonsterDeath(mon);
+          }
+        });
+      }
+
+      // Skill 2: Hellfire Strike
+      if (skillIndex === 1) {
+        this.sound.play('deathstrike');
+        this.spawnDamageText(this.playerMesh.position.clone(), "HELLFIRE STRIKE!", "ds");
+        if (this.player.targetEnemy) {
+          const dmg = this.totalStats.atk * 8;
+          this.player.targetEnemy.hp -= dmg;
+          this.spawnDamageText(this.player.targetEnemy.mesh.position.clone(), `${dmg} Hellfire!`, 'ds');
+          this.net.broadcastAttackHit(this.player.targetEnemy.id, dmg, 'ds');
+          if (this.player.targetEnemy.hp <= 0) this.handleMonsterDeath(this.player.targetEnemy);
+        }
+      }
+
+      // Skill 3: Lightning Dash
+      if (skillIndex === 2) {
+        this.sound.play('hit');
+        this.spawnDamageText(this.playerMesh.position.clone(), "LIGHTNING SPEED", "normal");
+        const rad = Math.random() * Math.PI * 2;
+        this.player.x += Math.sin(rad) * 6;
+        this.player.z += Math.cos(rad) * 6;
+      }
+
+      // Skill 4: Earth Heal
+      if (skillIndex === 3) {
+        this.sound.play('levelUp');
+        const healAmt = Math.floor(this.totalStats.maxHp * 0.5);
+        this.player.hp += healAmt;
+        if (this.player.hp > this.totalStats.maxHp) this.player.hp = this.totalStats.maxHp;
+        this.spawnDamageText(this.playerMesh.position.clone(), `+${healAmt} Healed`, 'levelUp');
+      }
+
+      this.ui.updateHUD();
+    };
+
+    GameEngine.prototype.equipSelected = function() {
+      const type = this.ui.selectedGearType;
+      const index = this.ui.selectedGearIndex;
+
+      if (type === 'weapons') {
+        this.player.equipped.weapon = index;
+        const equippedW = this.player.inventory.weapons[index];
+        const cols = { Common: 0xeab308, Uncommon: 0x22c55e, Rare: 0x0ea5e9, Epic: 0xa855f7, Legendary: 0xf59e0b, Mythic: 0xef4444 };
+        this.playerMesh.material.color.setHex(cols[equippedW.rarity]);
+      } else if (type === 'accessories') {
+        this.player.equipped.accessory = index;
+      } else if (type === 'spirits') {
+        this.player.equipped.spirit = index;
+        const equippedS = this.player.inventory.spirits[index];
+        this.spiritMesh.material.color.setHex(equippedS.floatColor);
+      }
+
+      this.ui.updateHUD();
+      this.ui.updateGearGrid();
+      this.spawnDamageText(this.playerMesh.position.clone().add(new THREE.Vector3(0,1.5,0)), "GEAR EQUIPPED", "normal");
+    };
+
+    GameEngine.prototype.toggleAuto = function() {
+      this.player.autoBattle = !this.player.autoBattle;
+      const btn = document.getElementById('btn-auto-battle');
+      if (this.player.autoBattle) {
+        btn.className = "w-12 h-12 rounded-full bg-slate-950 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-red-500 animate-pulse";
+      } else {
+        btn.className = "w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex flex-col items-center justify-center transition-all text-[9px] font-bold text-slate-400";
+      }
+    };
+
+    window.onload = () => {
+      window.game = new GameEngine();
+    };
+  </script>
+</body>
+</html>
